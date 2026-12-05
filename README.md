@@ -177,6 +177,22 @@ Dora can only read and write inside `workspace/`. Delete `workspace/pages/*.md` 
 | `desirepath/redact.py` | Strips secrets from commands and URLs |
 | `desirepath/evals.py` | Use-case questions, rule checks and the AI grader (LangSmith) |
 
+## Contributing
+
+We'd love more contributors! Desire Path started as a one-evening hackathon project, and there
+is plenty left to build. Open an issue to share an idea or report a bug, or send a pull request.
+
+Good places to start:
+
+- **More signals:** Linux file history, terminal history on Windows (PowerShell), more browsers
+- **Calendar:** an easier macOS Calendar setup, without `icalBuddy`
+- **Ranking:** smarter matching in `trail.py`, for example across languages
+- **The demo page:** accessibility, a phone layout, new views of the trail
+- **Evals:** more real-world questions in `evals.py`
+
+Before a pull request, run `python -m desirepath.evals --offline` (no keys needed) and make
+sure it still passes. Please keep the demo world fictional, and never commit a real trail or `.env`.
+
 ## Credits
 
 Built in one evening at the LangChain Hackathon (December 2026), where it took **3rd place**,
