@@ -1,0 +1,6 @@
+Sheet 'Jitter'
+clock_source,pll_config,ref_clock_mhz,rms_jitter_ps
+XO,int-N,48,1.9
+XO,frac-N,48,2.6
+TCXO,int-N,48,1.4
+Notes: frac-N spur at 3.1 MHz offset, see bench review 2026-11 notes

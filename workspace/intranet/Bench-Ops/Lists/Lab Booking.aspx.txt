@@ -1,0 +1,2 @@
+Lab booking calendar (current). Owner: Bench Ops.
+Bench 3 and 4 bookable Monday 08:00. Bookings open 7 days ahead, max 4 hours per slot.

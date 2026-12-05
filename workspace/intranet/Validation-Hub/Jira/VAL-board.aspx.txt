@@ -1,0 +1,1 @@
+VAL board (Jira). Open: VAL-118 offset drift after cold boot (rev B), assigned Maya.

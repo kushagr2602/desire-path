@@ -1,0 +1,6 @@
+cycle,delay_ms,offset_lsb
+1,0,2.9
+1,50,0.3
+2,0,3.1
+2,50,0.4
+summary: drift 2.9-3.1 LSB at 0 ms, <= 0.4 LSB after 50 ms recalibration

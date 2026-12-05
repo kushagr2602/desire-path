@@ -1,0 +1,2 @@
+ADC errata, rev A silicon. Archived: rev A only, not valid for rev B.
+E-02 reference buffer startup glitch.

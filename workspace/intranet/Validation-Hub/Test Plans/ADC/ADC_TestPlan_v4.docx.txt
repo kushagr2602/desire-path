@@ -1,0 +1,14 @@
+ADC Test Plan v4 (current, approved 2026-11-02)
+Owner: Mixed-Signal Validation
+Applies to: ADC calibration module, rev B silicon
+
+Test ID format: VAL-ADC-<nnn>  (three digits, next free ID after the last one listed)
+Every test case has: id, title, purpose, setup, steps, pass_criteria, owner
+
+Existing test cases (last ID: VAL-ADC-041)
+- VAL-ADC-039  Gain calibration at 25 C
+- VAL-ADC-040  Gain calibration at 125 C
+- VAL-ADC-041  Offset calibration after cold boot
+
+Bench: ADC eval board, 48 MHz reference clock, calibration firmware build.
+Pass criteria are stated in LSB.

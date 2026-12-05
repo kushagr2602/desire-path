@@ -1,0 +1,2 @@
+Clock config notes
+PLL lock time with 48 MHz reference, frac-N vs int-N comparison.

@@ -1,0 +1,449 @@
+[
+ {
+  "ts": "2026-11-23T07:58",
+  "kind": "search",
+  "text": "lab booking",
+  "site": "Bench-Ops"
+ },
+ {
+  "ts": "2026-11-23T08:02",
+  "kind": "visit",
+  "text": "Lab Booking",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Lists/Lab Booking.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Lists/Lab%20Booking.aspx"
+ },
+ {
+  "ts": "2026-11-23T09:12",
+  "kind": "search",
+  "text": "ADC test plan",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-23T09:14",
+  "kind": "open",
+  "text": "Test Plan Template (2023).docx",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/Templates/Test Plan Template (2023).docx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/Templates/Test%20Plan%20Template%20(2023).docx"
+ },
+ {
+  "ts": "2026-11-23T09:20",
+  "kind": "search",
+  "text": "ADC calibration test plan",
+  "site": "Mixed-Signal-Lab"
+ },
+ {
+  "ts": "2026-11-23T09:23",
+  "kind": "open",
+  "text": "ADC_Cal_TestPlan_v1.docx",
+  "site": "Mixed-Signal-Lab",
+  "path": "Mixed-Signal-Lab/Documents/ADC_Cal_TestPlan_v1.docx",
+  "url": "https://halvard.sharepoint.com/sites/Mixed-Signal-Lab/Documents/ADC_Cal_TestPlan_v1.docx"
+ },
+ {
+  "ts": "2026-11-23T09:41",
+  "kind": "search",
+  "text": "test plan ADC owner",
+  "site": "Test-Engineering"
+ },
+ {
+  "ts": "2026-11-23T09:47",
+  "kind": "search",
+  "text": "ADC test plan template",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-23T12:10",
+  "kind": "search",
+  "text": "canteen menu",
+  "site": "Halvard-Intranet"
+ },
+ {
+  "ts": "2026-11-23T12:12",
+  "kind": "visit",
+  "text": "Canteen menu week 48",
+  "site": "Halvard-Intranet",
+  "path": "Halvard-Intranet/SitePages/Canteen.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Halvard-Intranet/SitePages/Canteen.aspx"
+ },
+ {
+  "ts": "2026-11-24T09:30",
+  "kind": "meeting",
+  "text": "Standup",
+  "site": "",
+  "end": "2026-11-24T10:15"
+ },
+ {
+  "ts": "2026-11-24T11:30",
+  "kind": "search",
+  "text": "travel expense policy",
+  "site": "HR"
+ },
+ {
+  "ts": "2026-11-24T11:33",
+  "kind": "open",
+  "text": "Travel_Expense_Policy_2026.pdf",
+  "site": "HR",
+  "path": "HR/Policies/Travel_Expense_Policy_2026.pdf",
+  "url": "https://halvard.sharepoint.com/sites/HR/Policies/Travel_Expense_Policy_2026.pdf"
+ },
+ {
+  "ts": "2026-11-24T14:00",
+  "kind": "meeting",
+  "text": "Bench review",
+  "site": "",
+  "end": "2026-11-24T14:45"
+ },
+ {
+  "ts": "2026-11-24T14:02",
+  "kind": "search",
+  "text": "ADC test plan v3",
+  "site": "Test-Engineering"
+ },
+ {
+  "ts": "2026-11-24T14:05",
+  "kind": "open",
+  "text": "ADC_TestPlan_v3_final.docx",
+  "site": "Test-Engineering",
+  "path": "Test-Engineering/Shared Documents/ADC_TestPlan_v3_final.docx",
+  "url": "https://halvard.sharepoint.com/sites/Test-Engineering/Shared%20Documents/ADC_TestPlan_v3_final.docx"
+ },
+ {
+  "ts": "2026-11-24T14:10",
+  "kind": "search",
+  "text": "jitter measurement setup",
+  "site": "Bench-Ops"
+ },
+ {
+  "ts": "2026-11-24T14:12",
+  "kind": "open",
+  "text": "ADC_jitter_bench_v2.xlsx",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Shared Documents/Jitter/ADC_jitter_bench_v2.xlsx",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Shared%20Documents/Jitter/ADC_jitter_bench_v2.xlsx"
+ },
+ {
+  "ts": "2026-11-24T14:15",
+  "kind": "cmd",
+  "text": "python run_bench.py --clock 48MHz --pll frac-n",
+  "site": ""
+ },
+ {
+  "ts": "2026-11-24T14:19",
+  "kind": "cmd",
+  "text": "python run_bench.py --clock 48MHz --pll int-n",
+  "site": ""
+ },
+ {
+  "ts": "2026-11-24T14:31",
+  "kind": "search",
+  "text": "validation test ID format",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-24T14:33",
+  "kind": "visit",
+  "text": "Validation conventions",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/SitePages/Validation-Conventions.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/SitePages/Validation-Conventions.aspx"
+ },
+ {
+  "ts": "2026-11-24T14:40",
+  "kind": "search",
+  "text": "ADC test plan latest",
+  "site": "PLL-Design"
+ },
+ {
+  "ts": "2026-11-24T15:03",
+  "kind": "open",
+  "text": "Clock_config_notes.docx",
+  "site": "PLL-Design",
+  "path": "PLL-Design/Documents/Clock_config_notes.docx",
+  "url": "https://halvard.sharepoint.com/sites/PLL-Design/Documents/Clock_config_notes.docx"
+ },
+ {
+  "ts": "2026-11-25T07:57",
+  "kind": "search",
+  "text": "book bench lab",
+  "site": "Bench-Ops"
+ },
+ {
+  "ts": "2026-11-25T08:01",
+  "kind": "visit",
+  "text": "Lab Booking",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Lists/Lab Booking.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Lists/Lab%20Booking.aspx"
+ },
+ {
+  "ts": "2026-11-25T09:05",
+  "kind": "search",
+  "text": "calibration firmware release",
+  "site": "Firmware-Releases"
+ },
+ {
+  "ts": "2026-11-25T09:07",
+  "kind": "open",
+  "text": "adc_cal_fw_1.5.0-rc1_notes.pdf",
+  "site": "Firmware-Releases",
+  "path": "Firmware-Releases/ADC/adc_cal_fw_1.5.0-rc1_notes.pdf",
+  "url": "https://halvard.sharepoint.com/sites/Firmware-Releases/ADC/adc_cal_fw_1.5.0-rc1_notes.pdf"
+ },
+ {
+  "ts": "2026-11-25T09:15",
+  "kind": "cmd",
+  "text": "python flash_fw.py --board evb-adc-03 --image adc_cal_fw_1.5.0-rc1.bin",
+  "site": ""
+ },
+ {
+  "ts": "2026-11-25T09:24",
+  "kind": "search",
+  "text": "cal firmware rc1 offset fail",
+  "site": "Firmware-Releases"
+ },
+ {
+  "ts": "2026-11-25T09:28",
+  "kind": "search",
+  "text": "approved firmware for validation",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-25T09:40",
+  "kind": "open",
+  "text": "adc_cal_fw_1.4.2_release_notes.pdf",
+  "site": "Firmware-Releases",
+  "path": "Firmware-Releases/ADC/adc_cal_fw_1.4.2_release_notes.pdf",
+  "url": "https://halvard.sharepoint.com/sites/Firmware-Releases/ADC/adc_cal_fw_1.4.2_release_notes.pdf"
+ },
+ {
+  "ts": "2026-11-25T09:46",
+  "kind": "cmd",
+  "text": "python flash_fw.py --board evb-adc-03 --image adc_cal_fw_1.4.2.bin --verify",
+  "site": ""
+ },
+ {
+  "ts": "2026-11-25T10:02",
+  "kind": "search",
+  "text": "validation test ID format",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-25T10:03",
+  "kind": "visit",
+  "text": "Validation conventions",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/SitePages/Validation-Conventions.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/SitePages/Validation-Conventions.aspx"
+ },
+ {
+  "ts": "2026-11-25T11:14",
+  "kind": "search",
+  "text": "jitter bench measurement",
+  "site": "Bench-Ops"
+ },
+ {
+  "ts": "2026-11-25T11:20",
+  "kind": "open",
+  "text": "ADC_jitter_bench_v2.xlsx",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Shared Documents/Jitter/ADC_jitter_bench_v2.xlsx",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Shared%20Documents/Jitter/ADC_jitter_bench_v2.xlsx"
+ },
+ {
+  "ts": "2026-11-25T14:20",
+  "kind": "search",
+  "text": "rev B offset drift cold boot",
+  "site": "Mixed-Signal-Lab"
+ },
+ {
+  "ts": "2026-11-25T14:24",
+  "kind": "open",
+  "text": "ADC_RevA_Errata.pdf",
+  "site": "Mixed-Signal-Lab",
+  "path": "Mixed-Signal-Lab/Errata/ADC_RevA_Errata.pdf",
+  "url": "https://halvard.sharepoint.com/sites/Mixed-Signal-Lab/Errata/ADC_RevA_Errata.pdf"
+ },
+ {
+  "ts": "2026-11-25T14:31",
+  "kind": "search",
+  "text": "ADC errata rev B",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-25T14:35",
+  "kind": "open",
+  "text": "ADC_RevB_Errata.pdf",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/Errata/ADC_RevB_Errata.pdf",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/Errata/ADC_RevB_Errata.pdf"
+ },
+ {
+  "ts": "2026-11-25T14:50",
+  "kind": "cmd",
+  "text": "python run_bench.py --test offset_cold_boot --cycles 50 --delay-ms 0,50",
+  "site": ""
+ },
+ {
+  "ts": "2026-11-25T15:22",
+  "kind": "open",
+  "text": "offset_cold_boot_log.csv",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Shared Documents/Offset/offset_cold_boot_log.csv",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Shared%20Documents/Offset/offset_cold_boot_log.csv"
+ },
+ {
+  "ts": "2026-11-25T15:30",
+  "kind": "visit",
+  "text": "VAL board - Jira",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/Jira/VAL-board.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/Jira/VAL-board.aspx"
+ },
+ {
+  "ts": "2026-11-26T09:30",
+  "kind": "meeting",
+  "text": "Standup",
+  "site": "",
+  "end": "2026-11-26T10:15"
+ },
+ {
+  "ts": "2026-11-26T10:15",
+  "kind": "search",
+  "text": "VAL jira board",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-26T10:16",
+  "kind": "visit",
+  "text": "VAL board - Jira",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/Jira/VAL-board.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/Jira/VAL-board.aspx"
+ },
+ {
+  "ts": "2026-11-26T12:40",
+  "kind": "open",
+  "text": "Team_offsite_agenda.docx",
+  "site": "Team-Mixed-Signal",
+  "path": "Team-Mixed-Signal/Documents/Team_offsite_agenda.docx",
+  "url": "https://halvard.sharepoint.com/sites/Team-Mixed-Signal/Documents/Team_offsite_agenda.docx"
+ },
+ {
+  "ts": "2026-11-26T15:58",
+  "kind": "search",
+  "text": "ADC calibration plan",
+  "site": "Mixed-Signal-Lab"
+ },
+ {
+  "ts": "2026-11-26T16:02",
+  "kind": "search",
+  "text": "ADC test plan v4",
+  "site": "Test-Engineering"
+ },
+ {
+  "ts": "2026-11-26T16:04",
+  "kind": "search",
+  "text": "where is ADC test plan",
+  "site": "Bench-Ops"
+ },
+ {
+  "ts": "2026-11-26T16:05",
+  "kind": "search",
+  "text": "ADC test plan",
+  "site": "Validation-Hub"
+ },
+ {
+  "ts": "2026-11-26T16:09",
+  "kind": "open",
+  "text": "ADC_TestPlan_v4.docx",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/Test Plans/ADC/ADC_TestPlan_v4.docx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/Test%20Plans/ADC/ADC_TestPlan_v4.docx"
+ },
+ {
+  "ts": "2026-11-27T07:55",
+  "kind": "search",
+  "text": "lab booking calendar",
+  "site": "Mixed-Signal-Lab"
+ },
+ {
+  "ts": "2026-11-27T07:59",
+  "kind": "visit",
+  "text": "Lab Booking",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Lists/Lab Booking.aspx",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Lists/Lab%20Booking.aspx"
+ },
+ {
+  "ts": "2026-11-27T09:02",
+  "kind": "search",
+  "text": "which firmware for ADC validation",
+  "site": "Firmware-Releases"
+ },
+ {
+  "ts": "2026-11-27T09:04",
+  "kind": "open",
+  "text": "adc_cal_fw_1.4.2_release_notes.pdf",
+  "site": "Firmware-Releases",
+  "path": "Firmware-Releases/ADC/adc_cal_fw_1.4.2_release_notes.pdf",
+  "url": "https://halvard.sharepoint.com/sites/Firmware-Releases/ADC/adc_cal_fw_1.4.2_release_notes.pdf"
+ },
+ {
+  "ts": "2026-11-27T10:30",
+  "kind": "meeting",
+  "text": "1:1 with Priya (validation lead)",
+  "site": "",
+  "end": "2026-11-27T11:15"
+ },
+ {
+  "ts": "2026-11-27T10:36",
+  "kind": "open",
+  "text": "Q1_Validation_Priorities.pptx",
+  "site": "Validation-Hub",
+  "path": "Validation-Hub/Planning/Q1_Validation_Priorities.pptx",
+  "url": "https://halvard.sharepoint.com/sites/Validation-Hub/Planning/Q1_Validation_Priorities.pptx"
+ },
+ {
+  "ts": "2026-11-27T13:40",
+  "kind": "meeting",
+  "text": "PLL sync",
+  "site": "",
+  "end": "2026-11-27T14:25"
+ },
+ {
+  "ts": "2026-11-27T13:52",
+  "kind": "search",
+  "text": "frac-N jitter measurement",
+  "site": "PLL-Design"
+ },
+ {
+  "ts": "2026-11-27T13:55",
+  "kind": "open",
+  "text": "Clock_config_notes.docx",
+  "site": "PLL-Design",
+  "path": "PLL-Design/Documents/Clock_config_notes.docx",
+  "url": "https://halvard.sharepoint.com/sites/PLL-Design/Documents/Clock_config_notes.docx"
+ },
+ {
+  "ts": "2026-11-27T14:06",
+  "kind": "open",
+  "text": "ADC_jitter_bench_v2.xlsx",
+  "site": "Bench-Ops",
+  "path": "Bench-Ops/Shared Documents/Jitter/ADC_jitter_bench_v2.xlsx",
+  "url": "https://halvard.sharepoint.com/sites/Bench-Ops/Shared%20Documents/Jitter/ADC_jitter_bench_v2.xlsx"
+ },
+ {
+  "ts": "2026-11-27T16:30",
+  "kind": "search",
+  "text": "VAL test ID format",
+  "site": "Test-Engineering"
+ },
+ {
+  "ts": "2026-11-27T16:45",
+  "kind": "search",
+  "text": "parking permit renewal",
+  "site": "Facilities"
+ }
+]

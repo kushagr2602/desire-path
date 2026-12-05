@@ -1,0 +1,3 @@
+ADC calibration firmware 1.5.0-rc1 (release candidate)
+Do not use for validation runs: known offset regression after cold boot (FW-312). Use 1.4.2.
+New: faster gain trim, experimental temperature compensation.

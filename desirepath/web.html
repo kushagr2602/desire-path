@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EEF0F4; --shell: #F7F8FA; --card: #FFFFFF; --ink: #1A1D2E; --muted: #6B7084; --faint: #A3A8B8;
+  --line: #E6E8EE; --dot: #C3C8D4;
+  --violet: #6E56CF; --violet-soft: #EFEBFC; --found: #12976A; --found-soft: #E1F5EC; --wrong: #E2552B; --wrong-soft: #FDEBE4;
+  --shadow: 0 1px 2px rgba(26, 29, 46, .04), 0 4px 16px rgba(26, 29, 46, .05);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 "Plus Jakarta Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 300px 1fr; gap: 14px; padding: 14px; min-height: 100vh; }
+
+/* ---------- sidebar */
+aside { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 18px 14px; display: flex;
+  flex-direction: column; gap: 14px; position: sticky; top: 14px; height: calc(100vh - 28px); overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; padding: 0 6px; }
+.brand .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--violet); display: grid; place-items: center; }
+.profile { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: #F3D9C8; color: #8A4B2A; display: grid; place-items: center;
+  font-weight: 700; }
+.profile b { display: block; font-size: 14px; } .profile span { color: var(--muted); font-size: 12px; }
+.navlabel { color: var(--faint); font-size: 12px; font-weight: 600; margin: 6px 8px 2px; }
+nav button { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0;
+  border-radius: 10px; padding: 7px 8px; font-size: 13px; color: var(--ink); }
+nav button:hover { background: var(--shell); }
+nav button.active { background: var(--violet-soft); color: var(--violet); font-weight: 600; }
+nav button .ic { flex: none; width: 18px; height: 18px; border-radius: 6px; margin-top: 1px; display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; color: #fff; }
+.foot { margin-top: auto; color: var(--faint); font-size: 12px; padding: 0 8px; }
+
+/* ---------- main */
+main { background: var(--shell); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.top { display: flex; gap: 10px; }
+.top form { flex: 1; display: flex; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 6px 6px 6px 14px; box-shadow: var(--shadow); align-items: center; }
+.top svg { flex: none; }
+input { flex: 1; font: inherit; font-size: 15px; border: 0; outline: none; background: none; color: var(--ink); padding: 8px 4px; min-width: 0; }
+.primary { background: var(--violet); color: #fff; border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 600; }
+.primary:hover { background: #5E47BE; }
+.primary:disabled { opacity: .55; cursor: wait; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat { background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat .k { color: var(--muted); font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; }
+.stat .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; line-height: 1.1; }
+.stat .n { color: var(--faint); font-size: 12px; margin-top: 2px; }
+.stat.good .v { color: var(--found); } .stat.bad .v { color: var(--wrong); }
+
+.canvas { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px 6px; }
+.chead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; }
+.chead h2 { font-size: 14px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.pill { font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.legend { font-size: 12px; color: var(--muted); display: flex; gap: 14px; }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+#map { border-radius: 12px; background-color: #FBFBFD;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 16px 16px; }
+#map svg { width: 100%; height: auto; display: block; }
+.day { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.lane { font-size: 11px; fill: var(--faint); font-weight: 500; }
+.ev { transition: opacity .3s; }
+.lit .ev:not(.on) { opacity: .3; }
+.s { fill: var(--dot); } .s.ring { fill: #fff; stroke: var(--dot); stroke-width: 2; }
+.meet { fill: #E9EBF1; }
+.on.clue .s { fill: var(--violet); } .on.clue .s.ring { fill: #fff; stroke: var(--violet); }
+.on.dead .s { fill: var(--wrong); } .on.dead .s.ring { fill: #fff; stroke: var(--wrong); }
+.on.found .s { fill: var(--found); } .on.found .s.ring { fill: #fff; stroke: var(--found); }
+.on .meet { fill: var(--violet-soft); }
+#trailLine { fill: none; stroke: var(--violet); stroke-width: 2; stroke-dasharray: 5 5; opacity: .8; }
+.oops { stroke: var(--wrong); stroke-width: 2.2; stroke-linecap: round; }
+.target { fill: none; stroke: var(--found); stroke-width: 2.2; }
+.tag rect { fill: #fff; stroke: var(--line); filter: drop-shadow(0 2px 4px rgba(26, 29, 46, .08)); }
+.tag text { font-size: 12px; font-weight: 600; }
+.tag.found text { fill: var(--found); } .tag.dead text { fill: var(--wrong); }
+
+/* one Details card with tabs; hidden until the first question, collapsed to its tab row by default */
+.details { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
+.details[hidden] { display: none; }
+.tabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 10px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.details.closed .tabs { border-bottom-color: transparent; }
+.tabs [role=tab] { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 11px 12px 9px;
+  font-weight: 600; color: var(--muted); white-space: nowrap; }
+.tabs [role=tab]:hover { color: var(--ink); }
+.tabs [role=tab][aria-selected=true] { color: var(--violet); border-bottom-color: var(--violet); }
+.details.closed .tabs [role=tab][aria-selected=true] { color: var(--muted); border-bottom-color: transparent; }
+.cnt { font-weight: 500; font-size: 12px; color: var(--faint); margin-left: 5px; }
+.cnt.bad { color: var(--wrong); } .cnt.good { color: var(--found); }
+.tabs .fold { margin: 0 0 6px auto; padding: 5px 12px; font-size: 12px; white-space: nowrap; }
+.tabpanel { padding: 14px 18px 16px; }
+.tabpanel[hidden], .details.closed .tabpanel { display: none; }
+.tabpanel h3 { font-size: 13px; margin: 8px 0 4px; }
+.tabpanel ul, .tabpanel ol { margin: 0 0 8px; padding-left: 18px; }
+.tabpanel li { margin-bottom: 4px; }
+.tabpanel a { color: var(--violet); font-weight: 600; word-break: break-all; }
+.tabpanel code { font: 500 12px ui-monospace, "SF Mono", Menlo, monospace; background: var(--shell); padding: 1px 6px; border-radius: 5px; }
+.hint { color: var(--faint); font-size: 13px; text-align: center; padding: 6px 0 2px; }
+
+/* "About this data" lives in the sidebar footer: it never changes per question */
+.about summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-top: 6px; width: max-content; }
+.about ul { margin: 6px 0 0; padding-left: 16px; } .about li { margin-bottom: 4px; }
+
+/* the canvas collapses too */
+.canvas > summary { list-style: none; cursor: pointer; }
+.canvas > summary::-webkit-details-marker { display: none; }
+.canvas:not([open]) { padding-bottom: 4px; }
+.canvas .chev { display: inline-block; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform .15s; margin: 0 2px 3px 0; }
+.canvas:not([open]) .chev { transform: rotate(-45deg); margin-bottom: 0; }
+
+/* one-line answer under the stats, so the gist is visible with everything collapsed */
+.result { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 16px; display: flex;
+  flex-wrap: wrap; gap: 6px 16px; align-items: center; border-left: 4px solid var(--found); }
+.result[hidden] { display: none; }
+.result.wait { border-left-color: var(--violet); }
+.result .file { font-weight: 700; font-size: 15px; }
+.result .file a { color: var(--found); }
+.result .meta { color: var(--muted); font-size: 13px; }
+.result .avoid { color: var(--wrong); font-size: 13px; font-weight: 600; }
+.result button { padding: 5px 12px; font-size: 12px; }
+.result .push { margin-left: auto; }
+.result.busy { border-left-color: var(--faint); color: var(--muted); }
+.result.fail { border-left-color: var(--wrong); }
+.result .gist { flex-basis: 100%; color: var(--ink); font-size: 13.5px; }
+.result .gist b { font-weight: 700; }
+.copy { background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.copy:hover { color: var(--violet); border-color: var(--violet); }
+
+/* recent questions: come back to an earlier answer without asking again */
+.recent { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--faint); margin-top: -4px; }
+.recent[hidden] { display: none; }
+.recent button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
+  font-size: 12px; color: var(--ink); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent button:hover, .recent button.active { border-color: var(--violet); color: var(--violet); }
+.kbd { font: 600 11px ui-monospace, Menlo, monospace; color: var(--faint); border: 1px solid var(--line); border-radius: 5px;
+  padding: 1px 6px; margin-right: 4px; }
+button.pill { background: var(--violet-soft); color: var(--violet); border-color: transparent; cursor: pointer; }
+button.pill:hover { text-decoration: line-through; }
+h2 { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+.sub { color: var(--muted); margin: 0 0 14px; font-size: 13px; }
+ol.hunt { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px dashed var(--line); max-height: 420px; overflow: auto; }
+ol.hunt li { position: relative; padding: 0 0 10px 10px; }
+ol.hunt li::before { content: ""; position: absolute; left: -23px; top: 6px; width: 10px; height: 10px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--violet); }
+ol.hunt li.dead::before { border-color: var(--wrong); background: var(--wrong); }
+ol.hunt li.found::before { border-color: var(--found); background: var(--found); }
+.when { color: var(--faint); font-size: 12px; display: block; }
+li.dead .what { text-decoration: line-through 1.5px var(--wrong); color: var(--muted); }
+.note { font-size: 11px; font-weight: 600; color: var(--wrong); background: var(--wrong-soft); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+li.found .note { color: var(--found); background: var(--found-soft); }
+
+.answer { font-size: 14px; }
+.answer.idle { color: var(--muted); }
+.answer p { margin: 0 0 10px; } .answer ul, .answer ol { margin: 0 0 10px; padding-left: 20px; }
+.answer li { margin-bottom: 4px; } .answer b { font-weight: 700; }
+.answer h4 { font-size: 13px; margin: 12px 0 4px; }
+.answer pre.code { margin: 0; padding: 0 10px; background: var(--shell); font: 12px ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+.answer a { color: var(--violet); font-weight: 600; word-break: break-all; }
+.answer code, .steps code { font: 500 12.5px ui-monospace, "SF Mono", Menlo, monospace; background: var(--shell); padding: 1px 6px;
+  border-radius: 5px; color: var(--ink); }
+.speed { color: var(--found); font-weight: 600; }
+.steps { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.approve pre { background: var(--shell); border: 1px solid var(--line); padding: 12px; border-radius: 10px; overflow: auto;
+  max-height: 240px; font-size: 12px; white-space: pre-wrap; }
+.approve .row { display: flex; gap: 8px; }
+.ghost { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+.err { color: var(--wrong); font-weight: 500; }
+.loading { color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.bar { width: 44px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--violet) 0 40%, var(--violet-soft) 40%);
+  background-size: 200% 100%; animation: slide 1s linear infinite; }
+@keyframes slide { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+@media (max-width: 1000px) {
+  .app { grid-template-columns: 1fr; } aside { position: static; height: auto; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) { .app { padding: 8px; } main { padding: 12px; } .top form { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { #trailLine { transition: none !important; } .bar { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 23 C 9 21, 5 14, 12 12 S 21 6, 23 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="23" cy="3" r="3" fill="#B7F0D8"/></svg></span>Dora</div>
+    <div class="profile"><span class="avatar" id="avatar">M</span><div><b id="who">Maya Lindqvist</b><span id="role">Validation engineer, Halvard</span></div></div>
+    <nav id="nav"></nav>
+    <div class="foot">Dora reads the trail you left: searches, files, commands, meetings. Nothing else.
+      <details class="about"><summary>About this data</summary><div id="about"></div></details></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <form id="ask">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A8B8" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" autocomplete="off" placeholder="Ask where something is, or what you were doing" aria-label="Question">
+        <span class="kbd" title="Press / to jump here">/</span>
+        <button type="submit" class="primary" id="go">Ask Dora</button>
+      </form>
+    </div>
+    <div class="recent" id="recent" hidden></div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Searches <span id="s1n"></span></div><div class="v" id="s1">0</div><div class="n" id="s1d">in the week</div></div>
+      <div class="stat"><div class="k">Sites</div><div class="v" id="s2">0</div><div class="n" id="s2d">SharePoint sites visited</div></div>
+      <div class="stat bad"><div class="k">Wrong turns</div><div class="v" id="s3">–</div><div class="n" id="s3d">files opened, then abandoned</div></div>
+      <div class="stat good"><div class="k">Dora</div><div class="v" id="s4">–</div><div class="n" id="s4d">one question</div></div>
+    </div>
+
+    <div class="result" id="result" hidden aria-live="polite"></div>
+
+    <details class="canvas" id="mapBox" open>
+      <summary class="chead"><h2 id="mapTitle"><span class="chev" aria-hidden="true"></span><span id="mapName">Maya's week</span> <span class="pill" id="mapPill">all activity</span>
+          <button type="button" class="pill" id="mapReset" hidden title="Show the whole week again">show whole week ×</button></h2>
+        <span class="legend"><span><i style="background:var(--violet)"></i>her trail</span><span><i style="background:var(--wrong)"></i>wrong turn</span><span><i style="background:var(--found)"></i>the answer</span></span></summary>
+      <div id="map" aria-label="Trail map of the week"></div>
+    </details>
+
+    <p class="hint" id="hint">Pick a question on the left, or type your own. Press <span class="kbd">/</span> to start typing.</p>
+
+    <section class="details closed" id="details" hidden aria-label="Details">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-answer" aria-controls="p-answer" aria-selected="true">Dora's answer<span class="cnt" id="cntAnswer"></span></button>
+        <button type="button" role="tab" id="tab-hunt" aria-controls="p-hunt" aria-selected="false"><span id="huntTitle">Without Dora</span><span class="cnt" id="cntHunt"></span></button>
+        <button type="button" role="tab" id="tab-why" aria-controls="p-why" aria-selected="false">Why this file<span class="cnt" id="cntWhy"></span></button>
+        <button type="button" role="tab" id="tab-route" aria-controls="p-route" aria-selected="false">Steps<span class="cnt" id="cntRoute"></span></button>
+        <button type="button" class="ghost fold" id="fold" aria-expanded="false">Show details</button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="p-answer" aria-labelledby="tab-answer">
+        <p class="sub" id="ansSub">Reads the trail, not the whole intranet.</p>
+        <div class="answer idle" id="answer"></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="p-hunt" aria-labelledby="tab-hunt" hidden>
+        <p class="sub" id="huntSub">How the trail went before Dora.</p>
+        <ol class="hunt" id="hunt"></ol>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="p-why" aria-labelledby="tab-why" hidden><div id="why"></div></div>
+      <div class="tabpanel" role="tabpanel" id="p-route" aria-labelledby="tab-route" hidden><div id="route"></div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// What each group proves. Plain search can't do the "Remembers" or "Catches mistakes" ones.
+const GROUPS = [
+  ["Finds the right version", "#6E56CF", [
+    "Where is the current ADC test plan?",
+    "Which calibration firmware should I flash for validation runs?",
+    "Where do I book a bench?",
+  ]],
+  ["Remembers what you did", "#E8A23B", [
+    "Find the spreadsheet I used last week when we were debugging clock jitter on the bench",
+    "What was the deck Priya walked me through in our 1:1?",
+    "What command did I use to flash the firmware on the eval board?",
+    "What was I working on Wednesday afternoon?",
+  ]],
+  ["Catches mistakes", "#E2552B", [
+    "I've got ADC_TestPlan_v3_final open, that's the latest one right?",
+    "Where is the PCIe compliance report?",
+  ]],
+  ["Reads and does the work", "#12976A", [
+    "What RMS jitter did we measure for int-N vs frac-N at 48 MHz?",
+    "Write a test case for erratum E-07 in the format of our current test plan",
+    "What do I keep looking for? Draft my map.",
+  ]],
+];
+const DEMOS = GROUPS.flatMap(g => g[2]);
+// the backup video plays one or two per group, about 4 minutes
+const AUTO = [0, 1, 3, 4, 7, 9, 10, 11].map(i => DEMOS[i]);
+const LOADING = [
+  "Reading the trail…",
+  "Checking which file ended the search…",
+  "SharePoint search suggested “v3_final”. Ignoring it.",
+  "Skipping the files that say “do not use”…",
+  "Following the footprints…",
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let EVENTS = [], POS = {}, current = null, person = "Maya";
+
+const W = 1200, H = 270, LEFT = 74, TOP = 44;
+const LANES = { meeting: 78, search: 132, visit: 186, open: 186, cmd: 236 };
+const fmtDay = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const fmtTime = ts => ts.slice(11, 16);
+const short = (t, n = 28) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+
+function drawMap() {
+  const days = [...new Set(EVENTS.map(e => e.ts.slice(0, 10)))].sort();
+  const colW = (W - LEFT) / days.length;
+  // ponytail: events spaced by order within the day, not clock time (activity clusters too tightly)
+  const rank = {}, perDay = {};
+  EVENTS.forEach((e, i) => { const d = e.ts.slice(0, 10); rank[i] = perDay[d] = (perDay[d] || 0) + 1; });
+  const sz = Math.max(10, Math.min(18, colW / (Math.max(...Object.values(perDay)) + 1) * 0.9));
+  const x = i => { const d = EVENTS[i].ts.slice(0, 10); return LEFT + days.indexOf(d) * colW + rank[i] / (perDay[d] + 1) * colW; };
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  days.forEach((d, i) => {
+    const x0 = LEFT + i * colW;
+    s += `<line x1="${x0}" y1="${TOP - 26}" x2="${x0}" y2="${H - 10}" stroke="var(--line)"/>`;
+    s += `<text class="day" x="${x0 + 12}" y="${TOP - 10}">${fmtDay(d)}</text>`;
+  });
+  Object.entries({ Meetings: 78, Searches: 132, Files: 186, Commands: 236 }).forEach(([k, y]) =>
+    s += `<text class="lane" x="12" y="${y + 4}">${k}</text>`);
+  s += `<path id="trailLine" d=""/>`;
+  EVENTS.forEach((e, i) => {
+    const px = x(i), py = LANES[e.kind] ?? 186, r = sz * .42;
+    POS[i] = [px, py];
+    const tip = `<title>${esc(fmtTime(e.ts) + "  " + e.text + (e.site ? "  (" + e.site + ")" : ""))}</title>`;
+    const body = e.kind === "meeting" ? `<rect class="meet" x="${px - sz}" y="${py - r * 1.4}" width="${sz * 2}" height="${r * 2.8}" rx="4"/>`
+      : e.kind === "search" ? `<circle class="s ring" cx="${px}" cy="${py}" r="${r}"/>`
+      : e.kind === "cmd" ? `<rect class="s" x="${px - r * .45}" y="${py - r * 1.3}" width="${r * .9}" height="${r * 2.6}" rx="1.5"/>`
+      : e.kind === "visit" ? `<path class="s" d="M${px},${py - r * 1.3} l${r * 1.3},${r * 1.3} l${-r * 1.3},${r * 1.3} l${-r * 1.3},${-r * 1.3}z"/>`
+      : `<rect class="s" x="${px - r}" y="${py - r * 1.3}" width="${r * 2}" height="${r * 2.6}" rx="2"/>`;
+    s += `<g class="ev" data-i="${i}">${tip}${body}</g>`;
+  });
+  s += `<g id="marks"></g></svg>`;
+  $("map").innerHTML = s;
+}
+
+const ordered = marks => Object.keys(marks).map(Number).sort((a, b) => EVENTS[a].ts.localeCompare(EVENTS[b].ts));
+
+function showTrail(marks) {
+  const svg = $("map").querySelector("svg");
+  svg.classList.toggle("lit", Object.keys(marks).length > 0);
+  svg.querySelectorAll("[data-i]").forEach(el => {
+    const role = marks[el.dataset.i];
+    el.classList.remove("on", "clue", "dead", "found");
+    if (role) el.classList.add("on", role);
+  });
+  const idx = ordered(marks), line = $("trailLine");
+  line.setAttribute("d", idx.length ? "M" + idx.map(i => POS[i].join(",")).join(" L") : "");
+  // name each distinct answer and wrong turn on the map, once, alternating above/below so labels don't collide
+  const named = new Set(); let flip = 0;
+  $("marks").innerHTML = idx.map(i => {
+    const [px, py] = POS[i], m = marks[i], e = EVENTS[i];
+    let g = m === "dead" ? `<path class="oops" d="M${px - 4},${py - 20} l8,8 M${px + 4},${py - 20} l-8,8"/>`
+          : m === "found" ? `<circle class="target" cx="${px}" cy="${py}" r="12"/>` : "";
+    if ((m === "dead" || m === "found") && !named.has(e.text)) {
+      named.add(e.text);
+      const label = short(e.text), w = label.length * 6.6 + 18, ty = flip++ % 2 ? py + 22 : py - 54;
+      const tx = Math.min(Math.max(px - w / 2, LEFT), W - w - 4);
+      g += `<g class="tag ${m}"><rect x="${tx}" y="${ty}" width="${w}" height="24" rx="8"/><text x="${tx + 9}" y="${ty + 16}">${esc(label)}</text></g>`;
+    }
+    return g;
+  }).join("");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && idx.length) {
+    const len = line.getTotalLength();
+    line.style.transition = "none";
+    line.style.strokeDasharray = `${len}`; line.style.strokeDashoffset = `${len}`;
+    line.getBoundingClientRect();
+    line.style.transition = "stroke-dashoffset 2.2s ease-in-out";
+    line.style.strokeDashoffset = "0";
+    setTimeout(() => { line.style.strokeDasharray = ""; line.style.strokeDashoffset = ""; }, 2300);
+  }
+}
+
+function setStats(evs, wrong, label) {
+  $("s1").textContent = evs.filter(e => e.kind === "search").length;
+  $("s2").textContent = new Set(evs.map(e => e.site).filter(Boolean)).size;
+  const days = new Set(evs.map(e => e.ts.slice(0, 10))).size;
+  $("s1d").textContent = label ? `over ${days} day${days > 1 ? "s" : ""}` : "in the week";
+  $("s3").textContent = wrong ?? "–";
+  $("mapPill").textContent = label || "all activity";
+}
+
+function showHunt(marks) {
+  const idx = ordered(marks);
+  if (!idx.length) {
+    $("hunt").innerHTML = ""; $("huntSub").textContent = "Nothing in the trail leads here.";
+    setStats([], 0, "nothing found"); return;
+  }
+  const evs = idx.map(i => EVENTS[i]);
+  const wrong = new Set(idx.filter(i => marks[i] === "dead").map(i => EVENTS[i].path)).size;
+  setStats(evs, wrong, "this question");
+  const searches = evs.filter(e => e.kind === "search").length, days = new Set(evs.map(e => e.ts.slice(0, 10))).size;
+  $("huntSub").textContent = `${searches} search${searches === 1 ? "" : "es"} over ${days} day${days > 1 ? "s" : ""}` +
+    (wrong ? `, ${wrong} wrong file${wrong > 1 ? "s" : ""} on the way.` : ".");
+  const verb = { search: "Searched", open: "Opened", visit: "Visited", cmd: "Ran", meeting: "In a meeting:" };
+  $("hunt").innerHTML = idx.map(i => {
+    const e = EVENTS[i], m = marks[i];
+    const note = m === "dead" ? `<span class="note">wrong turn</span>` : m === "found" ? `<span class="note">the answer</span>` : "";
+    return `<li class="${m}"><span class="when">${fmtDay(e.ts.slice(0, 10))}, ${fmtTime(e.ts)}${e.site ? " · " + esc(e.site) : ""}</span>
+      <span class="what">${verb[e.kind] || ""} ${e.kind === "search" ? "“" + esc(e.text) + "”" : esc(e.text)}</span> ${note}</li>`;
+  }).join("");
+}
+
+function renderText(t) {
+  const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  // inline markdown the model uses: links, `code`, **bold**, *italic*; code spans are protected from the rest
+  const linkify = s => {
+    const codes = [];
+    let h = esc(s).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+    h = h.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s)<]+)/g, (_, text, url, bare) => bare ? a(bare, bare) : a(url, text))
+      .replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/__([^_]+?)__/g, "<b>$1</b>")
+      .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+      .replace(/\*\*/g, "");
+    return h.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+  };
+  const out = []; let list = [], kind = "ul", fence = false;
+  const flush = () => { if (list.length) out.push(`<${kind}>` + list.join("") + `</${kind}>`); list = []; };
+  t.split("\n").forEach(line => {
+    const l = line.trim();
+    if (/^```/.test(l)) { flush(); fence = !fence; return; }
+    if (fence) { out.push(`<pre class="code">${esc(line)}</pre>`); return; }
+    let m;
+    if ((m = l.match(/^[-*•] (.*)/))) { if (kind !== "ul") flush(); kind = "ul"; list.push("<li>" + linkify(m[1]) + "</li>"); }
+    else if ((m = l.match(/^\d+[.)] (.*)/))) { if (kind !== "ol") flush(); kind = "ol"; list.push("<li>" + linkify(m[1]) + "</li>"); }
+    else if ((m = l.match(/^#{1,4} (.*)/))) { flush(); out.push("<h4>" + linkify(m[1]) + "</h4>"); }
+    else { flush(); if (l) out.push("<p>" + linkify(l) + "</p>"); }
+  });
+  flush();
+  return out.join("");
+}
+
+function steps(r) {
+  if (!r.steps.length) return "";
+  return `<div class="steps">Steps` + r.steps.map(s => {
+    const a = Object.values(s.args)[0];
+    return `<code title="${typeof a === "string" ? esc(a) : ""}">${esc(s.tool)}</code>`;
+  }).join("") + `</div>`;
+}
+
+const TOOL_WORDS = { where_is: "Looked up where it lives", recall: "Matched your description to the trail",
+  desire_paths: "Grouped your repeated searches", open_document: "Read the document", recent_activity: "Browsed recent activity",
+  write_file: "Asked to write a file", edit_file: "Asked to edit a file", read_file: "Read a file", ls: "Listed files" };
+const fileLink = f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.file)}</a>` : `<b>${esc(f.file)}</b>`;
+// ---- the Details card: one tab open at a time; "closed" shows only the tab row (with counts)
+const TABS = ["answer", "hunt", "why", "route"];
+function setOpen(open) {
+  $("details").classList.toggle("closed", !open);
+  $("fold").textContent = open ? "Hide" : "Show details";
+  $("fold").setAttribute("aria-expanded", open);
+}
+function openTab(name, scroll = true) {
+  TABS.forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === name); $("p-" + t).hidden = t !== name; });
+  setOpen(true);
+  if (scroll) $("details").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+TABS.forEach(t => $("tab-" + t).onclick = () => {
+  const already = $("tab-" + t).getAttribute("aria-selected") === "true" && !$("details").classList.contains("closed");
+  already ? setOpen(false) : openTab(t, false);           // clicking the open tab folds the card
+});
+$("fold").onclick = () => setOpen($("details").classList.contains("closed"));
+$("details").querySelector(".tabs").addEventListener("keydown", e => {   // arrow keys move between tabs
+  const i = TABS.findIndex(t => $("tab-" + t) === document.activeElement);
+  if (i < 0 || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+  openTab(next, false); $("tab-" + next).focus();
+});
+
+function showRoute(r) {
+  $("cntRoute").textContent = r.steps.length ? String(r.steps.length) : "";
+  $("route").innerHTML = r.steps.length ? "<ol>" + r.steps.map(s => {
+    const a = Object.values(s.args)[0];
+    return `<li>${esc(TOOL_WORDS[s.tool] || s.tool)} <code>${esc(s.tool)}</code>` +
+           (typeof a === "string" && a.length < 90 ? `<span class="when">“${esc(a)}”</span>` : "") + "</li>";
+  }).join("") + "</ol>" : `<p class="sub">Dora answered without looking anything up.</p>`;
+}
+
+function showWhy(r) {
+  const w = r.why || { found: [], avoid: [] };
+  $("cntWhy").textContent = w.avoid.length ? `${w.avoid.length} to skip` : "";
+  $("cntWhy").className = "cnt" + (w.avoid.length ? " bad" : "");
+  $("tab-why").hidden = !w.found.length && !w.avoid.length;   // a timeline answer has no single file to explain
+  if ($("tab-why").hidden && !$("p-why").hidden) openTab("answer", false);
+  $("why").innerHTML =
+    w.found.map(f => `<h3>Use ${fileLink(f)}</h3>` +
+      (f.reasons && f.reasons.length ? "<ul>" + f.reasons.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" : "")).join("") +
+    (w.avoid.length ? "<h3>Skip these</h3><ul>" + w.avoid.map(f =>
+      `<li>${fileLink(f)}<span class="when">${esc(String(f.warning).replace(/^look-alike of [^:]+:\s*/, ""))}</span></li>`).join("") + "</ul>" : "");
+}
+
+// first real sentence of the answer (skips a short opener line), as inline HTML
+function gistOf(answer) {
+  const lines = answer.split("\n").map(l => l.trim()).filter(l => l && !/^```/.test(l));
+  const pick = lines.find((l, i) => i > 0 || lines.length === 1 || l.length > 60) || lines[0] || "";
+  const text = pick.replace(/^[-*•] |^\d+[.)] |^#+ /, "");
+  return renderText(text.length > 220 ? text.slice(0, 220) + "…" : text).replace(/^<p>|<\/p>$/g, "");
+}
+
+function setCard(cls, html) {
+  const card = $("result");
+  card.hidden = false;
+  card.className = "result" + (cls ? " " + cls : "");
+  card.innerHTML = html;
+}
+
+function showCard(r) {
+  const w = r.why || { found: [], avoid: [] }, f = w.found[0];
+  if (r.interrupt) {
+    const target = r.interrupt.map(a => a.args.file_path || a.args.path || a.name).join(", ");
+    setCard("wait", `<span class="file">Waiting for your approval</span><span class="meta">Dora wants to write ${esc(target)}</span>
+      <button type="button" class="ghost push" id="cardBtn">Review</button>`);
+  } else {
+    const more = w.found.length > 1 ? `<span class="meta">+ ${w.found.length - 1} more</span>` : "";
+    setCard("", (f ? `<span class="file">${fileLink(f)}</span>${more}` +
+        (f.url ? `<button type="button" class="copy" id="copyBtn" title="Copy the link">Copy link</button>` : "") : "") +
+      `<span class="meta">${r.seconds} s, one question${r.cached ? ", from earlier" : ""}</span>` +
+      (w.avoid.length ? `<span class="avoid">Skip: ${w.avoid.map(a => esc(a.file)).join(", ")}</span>` : "") +
+      `<button type="button" class="ghost push" id="cardBtn">Read answer</button>` +
+      (f ? "" : `<span class="gist">${gistOf(r.answer)}</span>`));
+    if (f && f.url) $("copyBtn").onclick = async () => {
+      try { await navigator.clipboard.writeText(f.url); $("copyBtn").textContent = "Copied"; }
+      catch { $("copyBtn").textContent = "Copy failed"; }
+      setTimeout(() => { if ($("copyBtn")) $("copyBtn").textContent = "Copy link"; }, 1500);
+    };
+  }
+  $("cardBtn").onclick = () => openTab("answer");
+}
+
+// ---- recent questions (this browser tab only): reopen an answer instantly, no new AI call
+const HISTORY = [];
+function remember(q, r) {
+  if (r.interrupt) return;                      // half-finished writes aren't worth replaying
+  const i = HISTORY.findIndex(h => h.q === q);
+  if (i >= 0) HISTORY.splice(i, 1);
+  HISTORY.unshift({ q, r });
+  HISTORY.length = Math.min(HISTORY.length, 6);
+  renderRecent(q);
+}
+function renderRecent(activeQ) {
+  $("recent").hidden = !HISTORY.length;
+  $("recent").innerHTML = "Recent" + HISTORY.map((h, i) =>
+    `<button type="button" data-h="${i}" class="${h.q === activeQ ? "active" : ""}" title="${esc(h.q)}">${esc(h.q)}</button>`).join("");
+}
+$("recent").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const h = HISTORY[b.dataset.h];
+  $("q").value = h.q;
+  document.querySelectorAll("nav button").forEach(n => n.classList.toggle("active", DEMOS[n.dataset.i] === h.q));
+  showResult({ ...h.r, cached: true });
+  renderRecent(h.q);
+};
+
+// ---- back to the whole week
+function resetView() {
+  showTrail({}); setStats(EVENTS, null, ""); $("s4").textContent = "–";
+  $("mapReset").hidden = true; $("mapPill").hidden = false;
+}
+$("mapReset").onclick = e => { e.preventDefault(); e.stopPropagation(); resetView(); };
+
+// ---- "/" jumps to the question box
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus(); $("q").select(); }
+});
+
+function showAbout(demo) {
+  $("about").innerHTML = demo
+    ? `<ul><li>Halvard Semiconductors, Maya and the SharePoint files are made up.</li>
+       <li>The trail is one week of searches, files opened, meetings and terminal commands.</li>
+       <li>Dora only reads files in the trail, never the whole intranet.</li>
+       <li>Writes (test cases, map pages) wait for your approval.</li></ul>`
+    : `<ul><li>Collected from this laptop: work and docs pages, the searches that led to them, files you opened, your calendar.</li>
+       <li>Personal browsing is never kept. Secrets files (.env, keys, credentials) are never read.</li>
+       <li>The trail stays in data/trail.real.json on this machine and is never committed.</li>
+       <li>Writes wait for your approval.</li></ul>`;
+}
+
+function showResult(r) {
+  const box = $("answer");
+  current = r;
+  showTrail(r.marks); showHunt(r.marks); showRoute(r); showWhy(r); showCard(r);
+  $("mapReset").hidden = false; $("mapPill").hidden = true;
+  box.classList.remove("idle");
+  $("s4").textContent = `${r.seconds}s`;
+  $("cntAnswer").textContent = `${r.seconds} s`; $("cntAnswer").className = "cnt good";
+  const hs = ordered(r.marks).map(i => EVENTS[i]).filter(e => e.kind === "search").length;
+  $("cntHunt").textContent = hs ? `${hs} search${hs === 1 ? "" : "es"}` : "";
+  if (r.interrupt) {
+    openTab("answer");   // blocked on the user's decision, so the card opens itself
+    $("ansSub").textContent = "Waiting for your approval before writing.";
+    box.innerHTML = `<div class="approve">` + r.interrupt.map(a =>
+      `<p><b>Dora wants to write</b> ${esc(a.args.file_path || a.args.path || a.name)}</p>
+       <pre>${esc(a.args.content || JSON.stringify(a.args, null, 1))}</pre>`).join("") +
+      `<div class="row"><button class="primary" id="yes">Approve write</button><button class="ghost" id="no">Reject</button></div></div>` + steps(r);
+    $("yes").onclick = () => resume(true);
+    $("no").onclick = () => resume(false);
+    return;
+  }
+  // closed header shows the line that names the answer
+  const lines = r.answer.split("\n").map(l => l.replace(/\*\*/g, "").replace(/^[-*] /, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim()).filter(Boolean);
+  const name = r.why && r.why.found[0] ? r.why.found[0].file : "";
+  const gist = (name && lines.find(l => l.includes(name))) || lines[0] || "";
+  $("ansSub").innerHTML = `<span class="speed">Answered in ${r.seconds} s.</span> ${esc(gist.length > 110 ? gist.slice(0, 110) + "…" : gist)}`;
+  box.innerHTML = renderText(r.answer) + steps(r);
+}
+
+async function call(url, body) {
+  current = null;
+  $("go").disabled = true;
+  $("details").hidden = false; $("hint").hidden = true;   // the card appears with the first question
+  const box = $("answer");
+  box.classList.add("idle");
+  let k = Math.floor(Math.random() * LOADING.length);
+  const t0 = Date.now();
+  // the answer line is always visible, so progress shows there even with every panel collapsed
+  const say = () => {
+    const msg = `<span class="loading"><span class="bar"></span>${esc(LOADING[k++ % LOADING.length])}</span>`;
+    box.innerHTML = msg;
+    setCard("busy", msg + `<span class="meta push">${Math.round((Date.now() - t0) / 1000)} s</span>`);
+  };
+  say();
+  const timer = setInterval(say, 1800);
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await res.json();
+    if (r.error) throw new Error(r.error);
+    showResult(r);
+    remember(body.q, r);
+  } catch (e) {
+    const msg = `Dora stopped: ${esc(e.message)}. Check the terminal running desirepath.web.`;
+    box.innerHTML = `<span class="err">${msg}</span>`;
+    setCard("fail", `<span class="err">${msg}</span><button type="button" class="ghost push" id="retry">Try again</button>`);
+    $("retry").onclick = () => call(url, body);
+  } finally { clearInterval(timer); $("go").disabled = false; }
+}
+
+const ask = q => {
+  if (!/^https?:$/.test(location.protocol)) return Promise.resolve();   // see the note shown at load
+  $("q").value = q;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", DEMOS[b.dataset.i] === q));
+  $("ansSub").textContent = "Reads the trail, not the whole intranet.";
+  return call("/api/ask", { q });
+};
+const resume = ok => call("/api/resume", { thread: current.thread, approve: ok, count: current.interrupt.length, q: $("q").value });
+
+$("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (q) ask(q); };
+$("nav").innerHTML = GROUPS.map(([label, color, qs]) => `<div class="navlabel">${label}</div>` +
+  qs.map(d => `<button type="button" data-i="${DEMOS.indexOf(d)}"><span class="ic" style="background:${color}">${DEMOS.indexOf(d) + 1}</span>${esc(d)}</button>`).join("")).join("");
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) ask(DEMOS[b.dataset.i]); };
+
+// opened as a file (double-click, editor preview): there is no server behind it, so say how to open it properly
+if (!/^https?:$/.test(location.protocol)) {
+  setCard("fail", `<span class="err">This page was opened as a file, so Dora can't reach her server.</span>
+    <span class="meta">Run <code>python -m desirepath.web</code>, then open
+    <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a></span>`);
+  $("go").disabled = true;
+  $("hint").hidden = true;
+}
+fetch("/api/trail").then(r => r.json()).then(d => {
+  EVENTS = d.events;
+  if (!d.demo) {
+    person = "You";
+    $("who").textContent = "You"; $("role").textContent = "Your last week on this laptop"; $("avatar").textContent = "Y";
+    $("mapName").textContent = "Your week";
+    $("s2d").textContent = "websites visited";
+    $("nav").style.display = "none";  // demo questions are about Maya's fictional week, not this laptop
+  }
+  drawMap();
+  setStats(EVENTS, null, "");
+  showAbout(d.demo);
+  if (new URLSearchParams(location.search).has("autoplay")) autoplay();
+});
+
+// Backup video: open /?autoplay and screen-record. Types each demo question, approves writes, shows the answer.
+async function autoplay() {
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  await pause(3000);
+  for (const q of AUTO) {
+    window.scrollTo({ top: 0, behavior: "smooth" }); await pause(1000);
+    $("q").value = "";
+    for (const ch of q) { $("q").value += ch; await pause(35); }
+    await pause(600);
+    await ask(q);
+    await pause(2600);            // let the trail draw
+    // the video shows both sides: her hunt first, then Dora's one answer
+    if (!current || !current.interrupt) { openTab("hunt"); await pause(4000); }
+    openTab("answer"); await pause(6000);
+    while (current && current.interrupt) {
+      await resume(true);
+      openTab("answer"); await pause(6000);
+    }
+    await pause(2000);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>

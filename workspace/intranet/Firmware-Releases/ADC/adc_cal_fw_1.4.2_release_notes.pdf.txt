@@ -1,0 +1,3 @@
+ADC calibration firmware 1.4.2 (approved for validation, current)
+Image: adc_cal_fw_1.4.2.bin. Flash with: python flash_fw.py --board <evb> --image adc_cal_fw_1.4.2.bin --verify
+Fixes: gain trim overflow at 125 C. Owner: Firmware team (Jonas Weber).

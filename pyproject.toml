@@ -1,0 +1,15 @@
+[project]
+name = "desirepath"
+version = "0.1.0"
+description = "Your trail through SharePoint, turned into a map your AI agent can use"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["deepagents>=0.7.42", "langchain-anthropic>=1.0", "langsmith", "python-dotenv"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["desirepath"]

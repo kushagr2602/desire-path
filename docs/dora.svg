@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-labelledby="t">
+  <title id="t">Dora, the Desire Path agent, following a worn trail across the lawn to the right file</title>
+  <!-- backdrop and lawn -->
+  <rect width="800" height="400" rx="28" fill="#EFEBFC"/>
+  <rect x="30" y="175" width="740" height="195" rx="22" fill="#D8EED0"/>
+  <g stroke="#A9D49A" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M90 230 l5 -10 l5 10"/><path d="M250 205 l5 -10 l5 10"/><path d="M560 300 l5 -10 l5 10"/>
+    <path d="M470 330 l5 -10 l5 10"/><path d="M600 200 l5 -10 l5 10"/><path d="M200 320 l5 -10 l5 10"/>
+  </g>
+
+  <!-- the sidewalk someone planned -->
+  <polyline points="30,338 700,338 700,175" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="28"/>
+
+  <!-- the desire path everyone actually walks -->
+  <path d="M90 338 C 250 322, 320 292, 420 284 S 600 232, 690 200" fill="none" stroke="#CBB38A" stroke-width="20" stroke-linecap="round"/>
+  <path d="M90 338 C 250 322, 320 292, 420 284 S 600 232, 690 200" fill="none" stroke="#6E56CF" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 20"/>
+
+  <!-- wrong turn: the "final" draft -->
+  <g transform="rotate(8 175 228)">
+    <rect x="147" y="192" width="56" height="72" rx="8" fill="#FFFFFF" stroke="#E6E8EE" stroke-width="2"/>
+    <rect x="157" y="206" width="30" height="5" rx="2.5" fill="#A3A8B8"/>
+    <rect x="157" y="219" width="36" height="5" rx="2.5" fill="#E6E8EE"/>
+    <rect x="157" y="231" width="28" height="5" rx="2.5" fill="#E6E8EE"/>
+    <circle cx="201" cy="196" r="12" fill="#E2552B"/>
+    <path d="M196 191 l10 10 M206 191 l-10 10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- the right file -->
+  <g transform="rotate(-5 690 120)">
+    <rect x="648" y="68" width="84" height="104" rx="10" fill="#FFFFFF" stroke="#E6E8EE" stroke-width="2"/>
+    <rect x="662" y="84" width="38" height="8" rx="4" fill="#6E56CF"/>
+    <rect x="662" y="102" width="56" height="6" rx="3" fill="#E6E8EE"/>
+    <rect x="662" y="116" width="46" height="6" rx="3" fill="#E6E8EE"/>
+    <rect x="662" y="130" width="52" height="6" rx="3" fill="#E6E8EE"/>
+    <rect x="662" y="144" width="34" height="6" rx="3" fill="#E6E8EE"/>
+    <circle cx="730" cy="72" r="17" fill="#12976A"/>
+    <path d="M722 72 l6 6 l11 -12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="#6E56CF">
+    <path d="M610 70 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/>
+    <path d="M760 150 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z" opacity=".6"/>
+  </g>
+
+  <!-- speech bubble -->
+  <path d="M231 110 h110 a16 16 0 0 1 16 16 v18 a16 16 0 0 1 -16 16 h-22 l14 22 l-30 -22 h-72 a16 16 0 0 1 -16 -16 v-18 a16 16 0 0 1 16 -16z" fill="#FFFFFF"/>
+  <text x="286" y="143" text-anchor="middle" font-family="'Plus Jakarta Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1D2E">Found it.</text>
+
+  <!-- Dora -->
+  <g>
+    <!-- antenna with a map pin -->
+    <path d="M380 182 Q382 162 390 148" fill="none" stroke="#4E3AA8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M390 110 a15 15 0 0 1 15 15 c0 11 -15 24 -15 24 c0 0 -15 -13 -15 -24 a15 15 0 0 1 15 -15z" fill="#12976A"/>
+    <circle cx="390" cy="125" r="5.5" fill="#FFFFFF"/>
+    <!-- feet -->
+    <ellipse cx="354" cy="292" rx="17" ry="9" fill="#4E3AA8"/>
+    <ellipse cx="406" cy="292" rx="17" ry="9" fill="#4E3AA8"/>
+    <!-- waving arm -->
+    <path d="M326 238 Q308 230 302 212" fill="none" stroke="#6E56CF" stroke-width="15" stroke-linecap="round"/>
+    <!-- body -->
+    <ellipse cx="380" cy="235" rx="62" ry="58" fill="#6E56CF"/>
+    <ellipse cx="380" cy="258" rx="38" ry="28" fill="#8B78DD"/>
+    <!-- eyes, looking toward the file -->
+    <circle cx="360" cy="220" r="15" fill="#FFFFFF"/>
+    <circle cx="402" cy="220" r="15" fill="#FFFFFF"/>
+    <circle cx="365" cy="221" r="8" fill="#1A1D2E"/>
+    <circle cx="407" cy="221" r="8" fill="#1A1D2E"/>
+    <circle cx="368" cy="217" r="3" fill="#FFFFFF"/>
+    <circle cx="410" cy="217" r="3" fill="#FFFFFF"/>
+    <ellipse cx="343" cy="243" rx="8" ry="5" fill="#F4A6C0" opacity=".8"/>
+    <ellipse cx="419" cy="243" rx="8" ry="5" fill="#F4A6C0" opacity=".8"/>
+    <path d="M371 245 Q381 255 391 245" fill="none" stroke="#1A1D2E" stroke-width="3" stroke-linecap="round"/>
+    <!-- arm with magnifying glass -->
+    <path d="M434 246 Q450 244 460 236" fill="none" stroke="#6E56CF" stroke-width="15" stroke-linecap="round"/>
+    <path d="M462 234 L476 220" stroke="#4E3AA8" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="492" cy="204" r="22" fill="#FFFFFF" fill-opacity=".55" stroke="#1A1D2E" stroke-width="6"/>
+    <path d="M482 196 a12 12 0 0 1 10 -6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

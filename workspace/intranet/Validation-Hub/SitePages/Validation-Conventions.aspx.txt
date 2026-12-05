@@ -1,0 +1,3 @@
+Validation conventions
+Test IDs: VAL-<block>-<nnn>, for example VAL-ADC-041.
+Pass criteria always in measurable units (LSB, ps, dB).

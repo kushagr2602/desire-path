@@ -1,0 +1,4 @@
+ADC errata, rev B silicon (current)
+E-07 Offset drift after cold boot: offset can drift up to 3 LSB in the first 50 ms after power-up.
+Workaround: re-run offset calibration 50 ms after cold boot. Verify drift <= 0.5 LSB after workaround.
+E-08 Gain error +0.2% above 120 C. Workaround: firmware 1.4.2 gain trim.

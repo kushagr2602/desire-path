@@ -1,0 +1,4 @@
+Q1 validation priorities (Priya Raman, validation lead)
+1. Close ADC rev B erratum E-07 with a test case in the v4 test plan.
+2. Int-N jitter under 2 ps RMS at 48 MHz.
+3. Move every test ID to the VAL-<block>-<nnn> format.

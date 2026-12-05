@@ -1,0 +1,5 @@
+{
+  "dependencies": ["."],
+  "graphs": { "desire_path": "./desirepath/agent.py:agent" },
+  "env": ".env"
+}
