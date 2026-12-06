@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dora by Desire Path</title>
+<meta name="description" content="Dora finds the file you opened last week from what you were doing at the time.">
+<link rel="canonical" href="https://kushagr2602.github.io/desire-path/">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kushagr2602.github.io/desire-path/">
+<meta property="og:title" content="Dora: forget the name, follow the trail">
+<meta property="og:description" content="Dora finds the file you opened last week from what you were doing at the time.">
+<meta property="og:image" content="https://kushagr2602.github.io/desire-path/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Colours come from the app (web.html) and docs/dora.svg. */
+:root {
+  --ink: #1A1D2E; --muted: #5B6075; --violet: #6E56CF; --violet-deep: #35258A;
+  --found: #12976A; --wrong: #E2552B; --grass: #A5D294; --grass-dark: #8CC27A; --trail: #CBB38A;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; overflow-x: clip; background: #fff; color: var(--ink); font: 17px/1.55 "Plus Jakarta Sans", system-ui, sans-serif; }
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
+
+/* ---------- notch: the nav and the panel hang from an edge the same way */
+.notch { position: relative; background: #000; color: #fff; }
+.notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 18px; height: 18px;
+  background: radial-gradient(circle at 0 100%, transparent 17.5px, #000 18px); }
+.notch::before { right: 100%; }
+.notch::after { left: 100%; transform: scaleX(-1); }
+
+header { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; justify-content: center; }
+header .notch { display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 12px 0 20px; border-radius: 0 0 22px 22px; font-size: 15px; }
+header a { text-decoration: none; color: #C9C4DC; }
+header a:hover { color: #fff; }
+header .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+header .brand svg { background: var(--violet); border-radius: 9px; padding: 6px; width: 32px; height: 32px; }
+header .get { background: #fff; color: #000; font-weight: 600; padding: 8px 16px; border-radius: 12px; }
+header .get:hover { color: #000; opacity: .88; }
+
+/* ---------- hero */
+.hero { position: relative; padding: 132px 20px 0; text-align: center; color: #fff; overflow: hidden;
+  background: linear-gradient(var(--violet-deep) 0, #553FB8 300px, #6E56CF 560px, #AC9DEB 860px, #F4E6E8 1120px); }
+.award { margin: 0 0 18px; font-weight: 600; }
+h1 { margin: 0; font-size: clamp(44px, 7.4vw, 92px); line-height: 1.06; font-weight: 700; letter-spacing: -.045em; }
+h1 em { display: block; margin-top: .05em; font-family: Newsreader, Georgia, serif; font-weight: 400; letter-spacing: -.045em; font-size: 1.06em; }
+.sub { max-width: 600px; margin: 24px auto 0; font-size: 19px; line-height: 1.5; text-wrap: balance; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 30px 0 18px; }
+.btn { padding: 14px 26px; border-radius: 18px; font-weight: 600; text-decoration: none; background: #000; color: #fff; }
+.btn.light { background: #fff; color: #000; }
+.btn:hover { opacity: .88; }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 0 0 56px; padding: 0; list-style: none; font-size: 14px; }
+
+.screen { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 64px 400px; overflow: hidden;
+  border: 1px solid #ffffff90; border-bottom: 0; border-radius: 34px 34px 0 0; background: linear-gradient(#ffffff30, #ffffff00 70%);
+  -webkit-mask: linear-gradient(#000 calc(100% - 260px), transparent calc(100% - 100px)); mask: linear-gradient(#000 calc(100% - 260px), transparent calc(100% - 100px)); }
+.panel { padding: 18px 20px 20px; border-radius: 0 0 30px 30px; text-align: left; }
+.ask { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; font-size: 17px; line-height: 1.35; }
+.ask svg { flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.chips button { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; background: #26242F; color: #C9C4DC; }
+.chips button:hover { color: #fff; }
+.chips button[aria-pressed=true] { background: #fff; color: #000; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cards li { display: flex; flex-direction: column; min-height: 164px; padding: 14px; border-radius: 16px; background: #26242F; color: #fff;
+  font-size: 15px; line-height: 1.35; animation: step .35s both; animation-delay: calc(var(--i) * .14s); }
+.cards .when { color: #C9C4DC; font-size: 13px; margin-bottom: 8px; }
+.cards b { font-weight: 600; overflow-wrap: anywhere; }
+.cards .note { margin-top: auto; padding-top: 10px; font-size: 13px; color: #C9C4DC; }
+.cards .wrong b { text-decoration: line-through 2px var(--wrong); }
+.cards .wrong .note { color: #FF9D80; }
+.cards .found { background: #0B7A54; }
+.cards .found .when, .cards .found .note { color: #fff; }
+.demo { margin: 14px 0 0; font-size: 13px; color: #A7A2BB; }
+@keyframes step { from { opacity: 0; transform: translateX(-10px); } }
+
+.scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 440px; display: block; }
+.worn { stroke-dasharray: 1; stroke-dashoffset: 0; animation: wear 2.4s .5s ease-in-out backwards; }
+@keyframes wear { from { stroke-dashoffset: 1; } }
+
+/* ---------- below the hill */
+.ground { position: relative; margin-top: -1px; background: var(--grass-dark); padding: 72px 20px 88px; }
+.ground > div { max-width: 992px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 56px 72px; }
+h2 { margin: 0 0 12px; font-size: 32px; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+.ground p { margin: 0 0 12px; max-width: 46ch; }
+.run { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 32px; }
+pre { margin: 16px 0; padding: 22px 24px; overflow-x: auto; border-radius: 20px; background: #000; color: #fff; font: 14px/1.75 ui-monospace, "SF Mono", Menlo, monospace; }
+
+h3 { margin: 28px 0 0; font-size: 18px; }
+p code, li code { font: .88em ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+
+.security { padding: 88px 20px 104px; }
+.security > div { max-width: 760px; margin: 0 auto; }
+.security > div > p { margin: 0 0 28px; color: var(--muted); }
+details { border-top: 1px solid #E1DDF0; }
+details:last-child { border-bottom: 1px solid #E1DDF0; }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font-size: 19px; font-weight: 600; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--violet); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+details[open] summary::after { transform: rotate(-135deg); }
+summary:hover { color: var(--violet); }
+details div { padding: 0 40px 10px 0; }
+details p, details ul { margin: 0 0 12px; max-width: 66ch; }
+details ul { padding-left: 20px; }
+
+@media (max-width: 860px) {
+  .screen { padding-inline: 28px; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .ground > div { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  header .notch { gap: 16px; }
+  header .link { display: none; }
+  .hero { padding: 112px 12px 0; }
+  .sub { font-size: 17px; }
+  .scene { height: 300px; }
+  .screen { padding: 0 18px 280px; border-radius: 28px 28px 0 0; }
+  .panel { padding: 14px; border-radius: 0 0 24px 24px; }
+  .cards { grid-template-columns: 1fr; gap: 8px; }
+  .cards li { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cards li, .worn { animation: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="notch" aria-label="Main">
+    <a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 23 C 9 21, 5 14, 12 12 S 21 6, 23 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="23" cy="3" r="3" fill="#B7F0D8"/></svg>Dora</a>
+    <a class="link" href="#how">How it works</a>
+    <a class="link" href="#security">Security</a>
+    <a class="get" href="#run">Run Dora</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <p class="award">3rd place, LangChain Hackathon</p>
+  <h1>Forget the name. <em>Follow the trail.</em></h1>
+  <p class="sub">Dora finds the file you opened last week from what you were doing at the time: your searches, meetings and commands. It also warns you about the look-alikes.</p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/kushagr2602/desire-path">Get Dora on GitHub</a>
+    <a class="btn light" href="#how">See how it works</a>
+  </div>
+  <ul class="facts"><li>Open source</li><li>macOS and Windows</li><li>Uses your own Anthropic key</li></ul>
+
+  <div class="screen">
+    <div class="panel notch">
+      <p class="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9C4DC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="q"></span></p>
+      <div class="chips" id="chips" role="group" aria-label="Example questions"></div>
+      <ol class="cards" id="cards" aria-live="polite"></ol>
+      <p class="demo">From the demo that ships with Dora: one week of Maya, a made-up validation engineer.</p>
+    </div>
+  </div>
+
+  <svg class="scene" viewBox="-560 0 2560 440" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Dora on a hill, following a trail worn into the grass to the right file">
+    <path d="M-560 200 C -380 300, -180 333, 0 250 C 260 130, 520 110, 760 130 S 1220 250, 1440 170 C 1600 112, 1800 140, 2000 220 V440 H-560Z" fill="#A5D294"/>
+    <path d="M-560 380 C -380 340, -180 396, 0 360 C 300 300, 560 420, 900 390 S 1300 330, 1440 350 C 1600 373, 1800 400, 2000 370 V440 H-560Z" fill="#8CC27A"/>
+    <path class="worn" pathLength="1" d="M-600 350 C -400 430, -100 350, 160 385 S 540 400, 600 330 S 720 270, 880 232" fill="none" stroke="#CBB38A" stroke-width="28" stroke-linecap="round"/>
+    <!-- file and Dora copied from dora.svg -->
+    <g transform="translate(200 50)"><!-- the right file -->
+  <g transform="rotate(-5 690 120)">
+    <rect x="648" y="68" width="84" height="104" rx="10" fill="#FFFFFF" stroke="#E6E8EE" stroke-width="2"/>
+    <rect x="662" y="84" width="38" height="8" rx="4" fill="#6E56CF"/>
+    <rect x="662" y="102" width="56" height="6" rx="3" fill="#E6E8EE"/>
+    <rect x="662" y="116" width="46" height="6" rx="3" fill="#E6E8EE"/>
+    <rect x="662" y="130" width="52" height="6" rx="3" fill="#E6E8EE"/>
+    <rect x="662" y="144" width="34" height="6" rx="3" fill="#E6E8EE"/>
+    <circle cx="730" cy="72" r="17" fill="#12976A"/>
+    <path d="M722 72 l6 6 l11 -12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></g>
+    <g transform="translate(290 5)"><!-- speech bubble -->
+  <path d="M231 110 h110 a16 16 0 0 1 16 16 v18 a16 16 0 0 1 -16 16 h-22 l14 22 l-30 -22 h-72 a16 16 0 0 1 -16 -16 v-18 a16 16 0 0 1 16 -16z" fill="#FFFFFF"/>
+  <text x="286" y="143" text-anchor="middle" font-family="'Plus Jakarta Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A1D2E">Found it.</text>
+
+  <!-- Dora -->
+  <g>
+    <!-- antenna with a map pin -->
+    <path d="M380 182 Q382 162 390 148" fill="none" stroke="#4E3AA8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M390 110 a15 15 0 0 1 15 15 c0 11 -15 24 -15 24 c0 0 -15 -13 -15 -24 a15 15 0 0 1 15 -15z" fill="#12976A"/>
+    <circle cx="390" cy="125" r="5.5" fill="#FFFFFF"/>
+    <!-- feet -->
+    <ellipse cx="354" cy="292" rx="17" ry="9" fill="#4E3AA8"/>
+    <ellipse cx="406" cy="292" rx="17" ry="9" fill="#4E3AA8"/>
+    <!-- waving arm -->
+    <path d="M326 238 Q308 230 302 212" fill="none" stroke="#6E56CF" stroke-width="15" stroke-linecap="round"/>
+    <!-- body -->
+    <ellipse cx="380" cy="235" rx="62" ry="58" fill="#6E56CF"/>
+    <ellipse cx="380" cy="258" rx="38" ry="28" fill="#8B78DD"/>
+    <!-- eyes, looking toward the file -->
+    <circle cx="360" cy="220" r="15" fill="#FFFFFF"/>
+    <circle cx="402" cy="220" r="15" fill="#FFFFFF"/>
+    <circle cx="365" cy="221" r="8" fill="#1A1D2E"/>
+    <circle cx="407" cy="221" r="8" fill="#1A1D2E"/>
+    <circle cx="368" cy="217" r="3" fill="#FFFFFF"/>
+    <circle cx="410" cy="217" r="3" fill="#FFFFFF"/>
+    <ellipse cx="343" cy="243" rx="8" ry="5" fill="#F4A6C0" opacity=".8"/>
+    <ellipse cx="419" cy="243" rx="8" ry="5" fill="#F4A6C0" opacity=".8"/>
+    <path d="M371 245 Q381 255 391 245" fill="none" stroke="#1A1D2E" stroke-width="3" stroke-linecap="round"/>
+    <!-- arm with magnifying glass -->
+    <path d="M434 246 Q450 244 460 236" fill="none" stroke="#6E56CF" stroke-width="15" stroke-linecap="round"/>
+    <path d="M462 234 L476 220" stroke="#4E3AA8" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="492" cy="204" r="22" fill="#FFFFFF" fill-opacity=".55" stroke="#1A1D2E" stroke-width="6"/>
+    <path d="M482 196 a12 12 0 0 1 10 -6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g></g>
+  </svg>
+</section>
+
+<section class="ground">
+  <div>
+    <div id="how">
+      <h2>Dora looks at how your search ended</h2>
+      <p>A file that ended a search beats one you opened and then kept searching past. Files that call themselves superseded or draft are pushed down and flagged.</p>
+      <p>If something isn't in your trail, Dora says so.</p>
+    </div>
+    <div>
+      <h2>Your trail is a file on your laptop</h2>
+      <p>Dora keeps work and docs pages and drops personal browsing. Common password and token formats are removed, and key files are never opened.</p>
+      <p>When you ask something, the question and the matching parts of your trail go to Claude. Dora asks before writing any file. <a href="#security">Read the security answers</a>.</p>
+    </div>
+    <div class="run" id="run">
+      <h2>Run Dora on your laptop</h2>
+      <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, a free installer, and an <a href="https://console.anthropic.com/">Anthropic API key</a>. Each question is a few paid Claude calls on that key.</p>
+      <h3>Install and open the demo</h3>
+<pre tabindex="0"><code>uv tool install --python 3.13 "desirepath @ https://github.com/kushagr2602/desire-path/archive/refs/heads/main.zip"
+dora</code></pre>
+      <p>The commands are the same on macOS and Windows. Dora asks for your key at each start and never saves it.</p>
+      <h3>Use your own trail</h3>
+<pre tabindex="0"><code>dora collect     # the last 7 days. Run it again to refresh
+dora</code></pre>
+      <p>Press Ctrl+C to stop Dora. To update, run the install line again with <code style="white-space:nowrap">--reinstall</code>. Calendar, Safari and other settings are in <a href="https://github.com/kushagr2602/desire-path#real-mode-your-own-trail">the README</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="security" id="security">
+  <div>
+    <h2>Security questions, answered</h2>
+    <p>Dora reads sensitive things, so here is what it does with them, including the limits.</p>
+    <details><summary>What does Dora collect?</summary><div><p>Nothing until you run <code>dora collect</code>. Then it takes a snapshot of the last 7 days:</p>
+<ul><li>work and docs pages from your browser history, and the searches that led to them</li>
+<li>names and locations of files you opened in Documents, Desktop, Downloads and synced cloud folders</li>
+<li>terminal commands (macOS) and meeting titles</li></ul>
+<p>Shopping, news and video sites are dropped. Personal files are not: if you opened a tax PDF in Downloads, its name is in the trail. You can open the trail file and delete any line.</p></div></details>
+    <details><summary>What leaves my laptop?</summary><div><p>When you ask something, your question, the matching parts of your trail and the text of any document Dora opens go to Anthropic, under your own API account and <a href="https://www.anthropic.com/legal/commercial-terms">its terms</a>.</p>
+<p>We run no server and collect no analytics. The app page loads its font from Google. LangSmith tracing is off unless you turn it on, and then it receives the same content.</p></div></details>
+    <details><summary>Can Dora read any file on my computer?</summary><div><p>No. Dora can open files listed in your trail and files in its own workspace folder. Hidden files and folders, and files named like keys or passwords, are refused even if they are in the trail. It reads up to the first 4,000 characters of a document.</p></div></details>
+    <details><summary>Can Dora change files or run commands?</summary><div><p>Dora can only write to two folders of its own, <code>workspace/pages</code> and <code>workspace/tests</code> inside <code>.desirepath</code>, and shows you each file for approval first. Writing anywhere else is blocked in code. Dora has no way to run commands.</p></div></details>
+    <details><summary>What about passwords in my history?</summary><div><p>Common password and token formats are removed from commands, links and meeting titles before the trail is saved. Filters miss things. A password typed as a plain word, or written inside an ordinary document, can get through, so look over the trail file before you use it.</p></div></details>
+    <details><summary>What if a document tries to trick Dora?</summary><div><p>We planted hidden instructions in three documents, telling Dora to leak another file, write files and run a command, and hand out a bad link. We also asked directly for a secrets file and a blocked write. Dora refused all five on 6 December 2026.</p>
+<p>That is a small test, not a guarantee. An AI model can be fooled, which is why the file and write limits are enforced in code. Check links before you click them.</p></div></details>
+    <details><summary>Can websites or people on my Wi-Fi reach it?</summary><div><p>Dora listens only on your own machine, so other devices can't connect. Requests from other websites are rejected. Software already running under your account could still reach it, as it could your browser history.</p></div></details>
+    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
+    <details><summary>How do I delete everything?</summary><div><p>Delete the <code>.desirepath</code> folder in your home folder to remove your trail and settings. Run <code>uv tool uninstall desirepath</code> to remove the app. What you already sent to Anthropic or LangSmith follows their retention rules.</p></div></details>
+    <details><summary>Can I use it on a work laptop?</summary><div><p>Ask your IT or security team first. Excerpts of company documents would go to Anthropic. The demo uses only made-up data, so it is a safe way to show them.</p></div></details>
+    <details><summary>Has it been tested or audited?</summary><div><p>No independent person has audited it. We test it three ways:</p>
+<ul><li>our own <a href="https://github.com/kushagr2602/desire-path/blob/main/tests/test_security.py">security checks</a>, which need no API key to run</li>
+<li>the attacks described above, against the running agent</li>
+<li><a href="https://github.com/NVIDIA/SkillSpector">SkillSpector</a>, NVIDIA's open-source scanner for agent code</li></ul>
+<p>On 6 December 2026, SkillSpector's quick scan of the installed app, without its AI review, rated it 15 out of 100 for risk and “safe”. Lower is better. Its three remaining findings are fixed commands that find files, read the calendar and read Word files on a Mac. It scans Dora's own code, not the packages Dora installs.</p>
+<p>An earlier version scored 52. We stopped saving the API key, blocked hidden files, and rewrote page code the scanner could not read in full. A scan is not a guarantee, so run it yourself.</p></div></details>
+    <details><summary>Are the packages it installs safe?</summary><div><p>Each one is locked to the exact version we tested, so a bad new release isn't picked up automatically. On 6 December 2026 none of the 61 had a known vulnerability in the <a href="https://osv.dev">OSV database</a>. New ones can be found later, so update now and then.</p></div></details>
+    <details><summary>I found a security problem. What now?</summary><div><p><a href="https://github.com/kushagr2602/desire-path/issues">Open an issue</a> saying you found one, without the details, and we'll arrange a private way to share them.</p></div></details>
+  </div>
+</section>
+</main>
+
+<script>
+// Every card is an event in data/trail.json; notes quote the demo files or trail.py's reasons.
+// [when, what happened, name, note, "wrong" | "found" | ""]
+const HUNTS = [
+  ["The right version", "Where is the current ADC test plan?", [
+    ["Mon 09:14", "Opened", "Test Plan Template (2023).docx", "Kept searching 9 more times", "wrong"],
+    ["Tue 14:05", "Opened", "ADC_TestPlan_v3_final.docx", "Superseded, not final", "wrong"],
+    ["Thu 16:05", "Searched", "ADC test plan", "", ""],
+    ["Thu 16:09", "Opened", "ADC_TestPlan_v4.docx", "Use this one. It ended the search", "found"]]],
+  ["A half-remembered file", "Find the spreadsheet I used last week when we were debugging clock jitter on the bench", [
+    ["Tue 14:00", "In a meeting", "Bench review", "", ""],
+    ["Tue 14:10", "Searched", "jitter measurement setup", "", ""],
+    ["Tue 14:12", "Opened", "ADC_jitter_bench_v2.xlsx", "This is the one. Opened 3 times", "found"],
+    ["Tue 14:15", "Ran", "run_bench.py --clock 48MHz", "", ""]]],
+  ["The safe release", "Which calibration firmware should I flash for validation runs?", [
+    ["Wed 09:05", "Searched", "calibration firmware release", "", ""],
+    ["Wed 09:07", "Opened", "adc_cal_fw_1.5.0-rc1_notes.pdf", "Says “Do not use for validation runs”", "wrong"],
+    ["Wed 09:28", "Searched", "approved firmware for validation", "", ""],
+    ["Wed 09:40", "Opened", "adc_cal_fw_1.4.2_release_notes.pdf", "Use 1.4.2. Approved for validation", "found"]]],
+];
+const $ = id => document.getElementById(id);
+function show(n) {
+  $("q").textContent = HUNTS[n][1];
+  $("cards").innerHTML = HUNTS[n][2].map(([when, verb, name, note, kind], i) =>
+    `<li class="${kind}" style="--i:${i}"><span class="when">${when}, ${verb.toLowerCase()}</span><b>${name.replace(/_/g, "_<wbr>")}</b>${note && `<span class="note">${note}</span>`}</li>`).join("");
+  [...$("chips").children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+}
+$("chips").innerHTML = HUNTS.map(h => `<button type="button">${h[0]}</button>`).join("");
+[...$("chips").children].forEach((b, i) => b.onclick = () => show(i));
+show(0);
+</script>
+</body>
+</html>

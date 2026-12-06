@@ -136,7 +136,7 @@ input { flex: 1; font: inherit; font-size: 15px; border: 0; outline: none; backg
 .copy { background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
 .copy:hover { color: var(--violet); border-color: var(--violet); }
 
-/* recent questions: come back to an earlier answer without asking again */
+/* recent questions: reopen an earlier answer */
 .recent { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--faint); margin-top: -4px; }
 .recent[hidden] { display: none; }
 .recent button { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
@@ -302,27 +302,27 @@ function drawMap() {
   EVENTS.forEach((e, i) => { const d = e.ts.slice(0, 10); rank[i] = perDay[d] = (perDay[d] || 0) + 1; });
   const sz = Math.max(10, Math.min(18, colW / (Math.max(...Object.values(perDay)) + 1) * 0.9));
   const x = i => { const d = EVENTS[i].ts.slice(0, 10); return LEFT + days.indexOf(d) * colW + rank[i] / (perDay[d] + 1) * colW; };
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img">';
   days.forEach((d, i) => {
     const x0 = LEFT + i * colW;
-    s += `<line x1="${x0}" y1="${TOP - 26}" x2="${x0}" y2="${H - 10}" stroke="var(--line)"/>`;
-    s += `<text class="day" x="${x0 + 12}" y="${TOP - 10}">${fmtDay(d)}</text>`;
+    s += '<line x1="' + x0 + '" y1="' + (TOP - 26) + '" x2="' + x0 + '" y2="' + (H - 10) + '" stroke="var(--line)"/>';
+    s += '<text class="day" x="' + (x0 + 12) + '" y="' + (TOP - 10) + '">' + fmtDay(d) + "</text>";
   });
   Object.entries({ Meetings: 78, Searches: 132, Files: 186, Commands: 236 }).forEach(([k, y]) =>
-    s += `<text class="lane" x="12" y="${y + 4}">${k}</text>`);
-  s += `<path id="trailLine" d=""/>`;
+    s += '<text class="lane" x="12" y="' + (y + 4) + '">' + k + "</text>");
+  s += '<path id="trailLine" d=""/>';
   EVENTS.forEach((e, i) => {
     const px = x(i), py = LANES[e.kind] ?? 186, r = sz * .42;
     POS[i] = [px, py];
-    const tip = `<title>${esc(fmtTime(e.ts) + "  " + e.text + (e.site ? "  (" + e.site + ")" : ""))}</title>`;
-    const body = e.kind === "meeting" ? `<rect class="meet" x="${px - sz}" y="${py - r * 1.4}" width="${sz * 2}" height="${r * 2.8}" rx="4"/>`
-      : e.kind === "search" ? `<circle class="s ring" cx="${px}" cy="${py}" r="${r}"/>`
-      : e.kind === "cmd" ? `<rect class="s" x="${px - r * .45}" y="${py - r * 1.3}" width="${r * .9}" height="${r * 2.6}" rx="1.5"/>`
-      : e.kind === "visit" ? `<path class="s" d="M${px},${py - r * 1.3} l${r * 1.3},${r * 1.3} l${-r * 1.3},${r * 1.3} l${-r * 1.3},${-r * 1.3}z"/>`
-      : `<rect class="s" x="${px - r}" y="${py - r * 1.3}" width="${r * 2}" height="${r * 2.6}" rx="2"/>`;
-    s += `<g class="ev" data-i="${i}">${tip}${body}</g>`;
+    const tip = "<title>" + (esc(fmtTime(e.ts) + "  " + e.text + (e.site ? "  (" + e.site + ")" : ""))) + "</title>";
+    const body = e.kind === "meeting" ? '<rect class="meet" x="' + (px - sz) + '" y="' + (py - r * 1.4) + '" width="' + (sz * 2) + '" height="' + (r * 2.8) + '" rx="4"/>'
+      : e.kind === "search" ? '<circle class="s ring" cx="' + px + '" cy="' + py + '" r="' + r + '"/>'
+      : e.kind === "cmd" ? '<rect class="s" x="' + (px - r * .45) + '" y="' + (py - r * 1.3) + '" width="' + (r * .9) + '" height="' + (r * 2.6) + '" rx="1.5"/>'
+      : e.kind === "visit" ? '<path class="s" d="M' + px + "," + (py - r * 1.3) + " l" + (r * 1.3) + "," + (r * 1.3) + " l" + (-r * 1.3) + "," + (r * 1.3) + " l" + (-r * 1.3) + "," + (-r * 1.3) + 'z"/>'
+      : '<rect class="s" x="' + (px - r) + '" y="' + (py - r * 1.3) + '" width="' + (r * 2) + '" height="' + (r * 2.6) + '" rx="2"/>';
+    s += '<g class="ev" data-i="' + i + '">' + tip + body + "</g>";
   });
-  s += `<g id="marks"></g></svg>`;
+  s += '<g id="marks"></g></svg>';
   $("map").innerHTML = s;
 }
 
@@ -342,20 +342,20 @@ function showTrail(marks) {
   const named = new Set(); let flip = 0;
   $("marks").innerHTML = idx.map(i => {
     const [px, py] = POS[i], m = marks[i], e = EVENTS[i];
-    let g = m === "dead" ? `<path class="oops" d="M${px - 4},${py - 20} l8,8 M${px + 4},${py - 20} l-8,8"/>`
-          : m === "found" ? `<circle class="target" cx="${px}" cy="${py}" r="12"/>` : "";
+    let g = m === "dead" ? '<path class="oops" d="M' + (px - 4) + "," + (py - 20) + " l8,8 M" + (px + 4) + "," + (py - 20) + ' l-8,8"/>'
+          : m === "found" ? '<circle class="target" cx="' + px + '" cy="' + py + '" r="12"/>' : "";
     if ((m === "dead" || m === "found") && !named.has(e.text)) {
       named.add(e.text);
       const label = short(e.text), w = label.length * 6.6 + 18, ty = flip++ % 2 ? py + 22 : py - 54;
       const tx = Math.min(Math.max(px - w / 2, LEFT), W - w - 4);
-      g += `<g class="tag ${m}"><rect x="${tx}" y="${ty}" width="${w}" height="24" rx="8"/><text x="${tx + 9}" y="${ty + 16}">${esc(label)}</text></g>`;
+      g += '<g class="tag ' + m + '"><rect x="' + tx + '" y="' + ty + '" width="' + w + '" height="24" rx="8"/><text x="' + (tx + 9) + '" y="' + (ty + 16) + '">' + esc(label) + "</text></g>";
     }
     return g;
   }).join("");
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && idx.length) {
     const len = line.getTotalLength();
     line.style.transition = "none";
-    line.style.strokeDasharray = `${len}`; line.style.strokeDashoffset = `${len}`;
+    line.style.strokeDasharray = "" + len; line.style.strokeDashoffset = "" + len;
     line.getBoundingClientRect();
     line.style.transition = "stroke-dashoffset 2.2s ease-in-out";
     line.style.strokeDashoffset = "0";
@@ -367,7 +367,7 @@ function setStats(evs, wrong, label) {
   $("s1").textContent = evs.filter(e => e.kind === "search").length;
   $("s2").textContent = new Set(evs.map(e => e.site).filter(Boolean)).size;
   const days = new Set(evs.map(e => e.ts.slice(0, 10))).size;
-  $("s1d").textContent = label ? `over ${days} day${days > 1 ? "s" : ""}` : "in the week";
+  $("s1d").textContent = label ? "over " + days + " day" + (days > 1 ? "s" : "") : "in the week";
   $("s3").textContent = wrong ?? "–";
   $("mapPill").textContent = label || "all activity";
 }
@@ -382,35 +382,35 @@ function showHunt(marks) {
   const wrong = new Set(idx.filter(i => marks[i] === "dead").map(i => EVENTS[i].path)).size;
   setStats(evs, wrong, "this question");
   const searches = evs.filter(e => e.kind === "search").length, days = new Set(evs.map(e => e.ts.slice(0, 10))).size;
-  $("huntSub").textContent = `${searches} search${searches === 1 ? "" : "es"} over ${days} day${days > 1 ? "s" : ""}` +
-    (wrong ? `, ${wrong} wrong file${wrong > 1 ? "s" : ""} on the way.` : ".");
+  $("huntSub").textContent = "" + searches + " search" + (searches === 1 ? "" : "es") + " over " + days + " day" + (days > 1 ? "s" : "") +
+    (wrong ? ", " + wrong + " wrong file" + (wrong > 1 ? "s" : "") + " on the way." : ".");
   const verb = { search: "Searched", open: "Opened", visit: "Visited", cmd: "Ran", meeting: "In a meeting:" };
   $("hunt").innerHTML = idx.map(i => {
     const e = EVENTS[i], m = marks[i];
-    const note = m === "dead" ? `<span class="note">wrong turn</span>` : m === "found" ? `<span class="note">the answer</span>` : "";
-    return `<li class="${m}"><span class="when">${fmtDay(e.ts.slice(0, 10))}, ${fmtTime(e.ts)}${e.site ? " · " + esc(e.site) : ""}</span>
-      <span class="what">${verb[e.kind] || ""} ${e.kind === "search" ? "“" + esc(e.text) + "”" : esc(e.text)}</span> ${note}</li>`;
+    const note = m === "dead" ? '<span class="note">wrong turn</span>' : m === "found" ? '<span class="note">the answer</span>' : "";
+    return '<li class="' + m + '"><span class="when">' + fmtDay(e.ts.slice(0, 10)) + ", " + fmtTime(e.ts) + (e.site ? " · " + esc(e.site) : "") + "</span>\n" +
+      '      <span class="what">' + (verb[e.kind] || "") + " " + (e.kind === "search" ? "“" + esc(e.text) + "”" : esc(e.text)) + "</span> " + note + "</li>";
   }).join("");
 }
 
 function renderText(t) {
-  const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-  // inline markdown the model uses: links, `code`, **bold**, *italic*; code spans are protected from the rest
+  const a = (u, t) => '<a href="' + u + '" target="_blank" rel="noopener">' + t + "</a>";
+  // inline markdown the model uses: links, 'code', **bold**, *italic*; code spans are protected from the rest
   const linkify = s => {
     const codes = [];
-    let h = esc(s).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+    let h = esc(s).replace(/\x60([^\x60]+)\x60/g, (_, c) => "\u0000" + (codes.push(c) - 1) + "\u0000");
     h = h.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s)<]+)/g, (_, text, url, bare) => bare ? a(bare, bare) : a(url, text))
       .replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/__([^_]+?)__/g, "<b>$1</b>")
       .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
       .replace(/\*\*/g, "");
-    return h.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+    return h.replace(/\u0000(\d+)\u0000/g, (_, i) => "<code>" + (codes[i]) + "</code>");
   };
   const out = []; let list = [], kind = "ul", fence = false;
-  const flush = () => { if (list.length) out.push(`<${kind}>` + list.join("") + `</${kind}>`); list = []; };
+  const flush = () => { if (list.length) out.push("<" + kind + ">" + list.join("") + "</" + kind + ">"); list = []; };
   t.split("\n").forEach(line => {
     const l = line.trim();
-    if (/^```/.test(l)) { flush(); fence = !fence; return; }
-    if (fence) { out.push(`<pre class="code">${esc(line)}</pre>`); return; }
+    if (/^\x60\x60\x60/.test(l)) { flush(); fence = !fence; return; }
+    if (fence) { out.push('<pre class="code">' + esc(line) + "</pre>"); return; }
     let m;
     if ((m = l.match(/^[-*•] (.*)/))) { if (kind !== "ul") flush(); kind = "ul"; list.push("<li>" + linkify(m[1]) + "</li>"); }
     else if ((m = l.match(/^\d+[.)] (.*)/))) { if (kind !== "ol") flush(); kind = "ol"; list.push("<li>" + linkify(m[1]) + "</li>"); }
@@ -423,16 +423,16 @@ function renderText(t) {
 
 function steps(r) {
   if (!r.steps.length) return "";
-  return `<div class="steps">Steps` + r.steps.map(s => {
+  return '<div class="steps">Steps' + r.steps.map(s => {
     const a = Object.values(s.args)[0];
-    return `<code title="${typeof a === "string" ? esc(a) : ""}">${esc(s.tool)}</code>`;
-  }).join("") + `</div>`;
+    return '<code title="' + (typeof a === "string" ? esc(a) : "") + '">' + esc(s.tool) + "</code>";
+  }).join("") + "</div>";
 }
 
 const TOOL_WORDS = { where_is: "Looked up where it lives", recall: "Matched your description to the trail",
   desire_paths: "Grouped your repeated searches", open_document: "Read the document", recent_activity: "Browsed recent activity",
   write_file: "Asked to write a file", edit_file: "Asked to edit a file", read_file: "Read a file", ls: "Listed files" };
-const fileLink = f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.file)}</a>` : `<b>${esc(f.file)}</b>`;
+const fileLink = f => f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.file) + "</a>" : "<b>" + esc(f.file) + "</b>";
 // ---- the Details card: one tab open at a time; "closed" shows only the tab row (with counts)
 const TABS = ["answer", "hunt", "why", "route"];
 function setOpen(open) {
@@ -461,27 +461,27 @@ function showRoute(r) {
   $("cntRoute").textContent = r.steps.length ? String(r.steps.length) : "";
   $("route").innerHTML = r.steps.length ? "<ol>" + r.steps.map(s => {
     const a = Object.values(s.args)[0];
-    return `<li>${esc(TOOL_WORDS[s.tool] || s.tool)} <code>${esc(s.tool)}</code>` +
-           (typeof a === "string" && a.length < 90 ? `<span class="when">“${esc(a)}”</span>` : "") + "</li>";
-  }).join("") + "</ol>" : `<p class="sub">Dora answered without looking anything up.</p>`;
+    return "<li>" + esc(TOOL_WORDS[s.tool] || s.tool) + " <code>" + esc(s.tool) + "</code>" +
+           (typeof a === "string" && a.length < 90 ? '<span class="when">“' + esc(a) + "”</span>" : "") + "</li>";
+  }).join("") + "</ol>" : '<p class="sub">Dora answered without looking anything up.</p>';
 }
 
 function showWhy(r) {
   const w = r.why || { found: [], avoid: [] };
-  $("cntWhy").textContent = w.avoid.length ? `${w.avoid.length} to skip` : "";
+  $("cntWhy").textContent = w.avoid.length ? "" + w.avoid.length + " to skip" : "";
   $("cntWhy").className = "cnt" + (w.avoid.length ? " bad" : "");
   $("tab-why").hidden = !w.found.length && !w.avoid.length;   // a timeline answer has no single file to explain
   if ($("tab-why").hidden && !$("p-why").hidden) openTab("answer", false);
   $("why").innerHTML =
-    w.found.map(f => `<h3>Use ${fileLink(f)}</h3>` +
-      (f.reasons && f.reasons.length ? "<ul>" + f.reasons.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>" : "")).join("") +
+    w.found.map(f => "<h3>Use " + fileLink(f) + "</h3>" +
+      (f.reasons && f.reasons.length ? "<ul>" + f.reasons.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "")).join("") +
     (w.avoid.length ? "<h3>Skip these</h3><ul>" + w.avoid.map(f =>
-      `<li>${fileLink(f)}<span class="when">${esc(String(f.warning).replace(/^look-alike of [^:]+:\s*/, ""))}</span></li>`).join("") + "</ul>" : "");
+      "<li>" + fileLink(f) + '<span class="when">' + esc(String(f.warning).replace(/^look-alike of [^:]+:\s*/, "")) + "</span></li>").join("") + "</ul>" : "");
 }
 
 // first real sentence of the answer (skips a short opener line), as inline HTML
 function gistOf(answer) {
-  const lines = answer.split("\n").map(l => l.trim()).filter(l => l && !/^```/.test(l));
+  const lines = answer.split("\n").map(l => l.trim()).filter(l => l && !/^\x60\x60\x60/.test(l));
   const pick = lines.find((l, i) => i > 0 || lines.length === 1 || l.length > 60) || lines[0] || "";
   const text = pick.replace(/^[-*•] |^\d+[.)] |^#+ /, "");
   return renderText(text.length > 220 ? text.slice(0, 220) + "…" : text).replace(/^<p>|<\/p>$/g, "");
@@ -498,16 +498,16 @@ function showCard(r) {
   const w = r.why || { found: [], avoid: [] }, f = w.found[0];
   if (r.interrupt) {
     const target = r.interrupt.map(a => a.args.file_path || a.args.path || a.name).join(", ");
-    setCard("wait", `<span class="file">Waiting for your approval</span><span class="meta">Dora wants to write ${esc(target)}</span>
-      <button type="button" class="ghost push" id="cardBtn">Review</button>`);
+    setCard("wait", '<span class="file">Waiting for your approval</span><span class="meta">Dora wants to write ' + esc(target) + "</span>\n" +
+      '      <button type="button" class="ghost push" id="cardBtn">Review</button>');
   } else {
-    const more = w.found.length > 1 ? `<span class="meta">+ ${w.found.length - 1} more</span>` : "";
-    setCard("", (f ? `<span class="file">${fileLink(f)}</span>${more}` +
-        (f.url ? `<button type="button" class="copy" id="copyBtn" title="Copy the link">Copy link</button>` : "") : "") +
-      `<span class="meta">${r.seconds} s, one question${r.cached ? ", from earlier" : ""}</span>` +
-      (w.avoid.length ? `<span class="avoid">Skip: ${w.avoid.map(a => esc(a.file)).join(", ")}</span>` : "") +
-      `<button type="button" class="ghost push" id="cardBtn">Read answer</button>` +
-      (f ? "" : `<span class="gist">${gistOf(r.answer)}</span>`));
+    const more = w.found.length > 1 ? '<span class="meta">+ ' + (w.found.length - 1) + " more</span>" : "";
+    setCard("", (f ? '<span class="file">' + fileLink(f) + "</span>" + more +
+        (f.url ? '<button type="button" class="copy" id="copyBtn" title="Copy the link">Copy link</button>' : "") : "") +
+      '<span class="meta">' + r.seconds + " s, one question" + (r.cached ? ", from earlier" : "") + "</span>" +
+      (w.avoid.length ? '<span class="avoid">Skip: ' + (w.avoid.map(a => esc(a.file)).join(", ")) + "</span>" : "") +
+      '<button type="button" class="ghost push" id="cardBtn">Read answer</button>' +
+      (f ? "" : '<span class="gist">' + gistOf(r.answer) + "</span>"));
     if (f && f.url) $("copyBtn").onclick = async () => {
       try { await navigator.clipboard.writeText(f.url); $("copyBtn").textContent = "Copied"; }
       catch { $("copyBtn").textContent = "Copy failed"; }
@@ -530,7 +530,7 @@ function remember(q, r) {
 function renderRecent(activeQ) {
   $("recent").hidden = !HISTORY.length;
   $("recent").innerHTML = "Recent" + HISTORY.map((h, i) =>
-    `<button type="button" data-h="${i}" class="${h.q === activeQ ? "active" : ""}" title="${esc(h.q)}">${esc(h.q)}</button>`).join("");
+    '<button type="button" data-h="' + i + '" class="' + (h.q === activeQ ? "active" : "") + '" title="' + esc(h.q) + '">' + esc(h.q) + "</button>").join("");
 }
 $("recent").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -555,14 +555,14 @@ document.addEventListener("keydown", e => {
 
 function showAbout(demo) {
   $("about").innerHTML = demo
-    ? `<ul><li>Halvard Semiconductors, Maya and the SharePoint files are made up.</li>
-       <li>The trail is one week of searches, files opened, meetings and terminal commands.</li>
-       <li>Dora only reads files in the trail, never the whole intranet.</li>
-       <li>Writes (test cases, map pages) wait for your approval.</li></ul>`
-    : `<ul><li>Collected from this laptop: work and docs pages, the searches that led to them, files you opened, your calendar.</li>
-       <li>Personal browsing is never kept. Secrets files (.env, keys, credentials) are never read.</li>
-       <li>The trail stays in data/trail.real.json on this machine and is never committed.</li>
-       <li>Writes wait for your approval.</li></ul>`;
+    ? "<ul><li>Halvard Semiconductors, Maya and the SharePoint files are made up.</li>\n" +
+      "       <li>The trail is one week of searches, files opened, meetings and terminal commands.</li>\n" +
+      "       <li>Dora only reads files in the trail, never the whole intranet.</li>\n" +
+      "       <li>Writes (test cases, map pages) wait for your approval.</li></ul>"
+    : "<ul><li>Collected from this laptop: work and docs pages, the searches that led to them, files you opened, your calendar.</li>\n" +
+      "       <li>Personal browsing is never kept. Secrets files (.env, keys, credentials) are never read.</li>\n" +
+      "       <li>The trail is a file on this machine. Delete it any time: .desirepath/data/trail.real.json in your home folder.</li>\n" +
+      "       <li>Writes wait for your approval.</li></ul>";
 }
 
 function showResult(r) {
@@ -571,17 +571,17 @@ function showResult(r) {
   showTrail(r.marks); showHunt(r.marks); showRoute(r); showWhy(r); showCard(r);
   $("mapReset").hidden = false; $("mapPill").hidden = true;
   box.classList.remove("idle");
-  $("s4").textContent = `${r.seconds}s`;
-  $("cntAnswer").textContent = `${r.seconds} s`; $("cntAnswer").className = "cnt good";
+  $("s4").textContent = r.seconds + "s";
+  $("cntAnswer").textContent = r.seconds + " s"; $("cntAnswer").className = "cnt good";
   const hs = ordered(r.marks).map(i => EVENTS[i]).filter(e => e.kind === "search").length;
-  $("cntHunt").textContent = hs ? `${hs} search${hs === 1 ? "" : "es"}` : "";
+  $("cntHunt").textContent = hs ? hs + (hs === 1 ? " search" : " searches") : "";
   if (r.interrupt) {
     openTab("answer");   // blocked on the user's decision, so the card opens itself
     $("ansSub").textContent = "Waiting for your approval before writing.";
-    box.innerHTML = `<div class="approve">` + r.interrupt.map(a =>
-      `<p><b>Dora wants to write</b> ${esc(a.args.file_path || a.args.path || a.name)}</p>
-       <pre>${esc(a.args.content || JSON.stringify(a.args, null, 1))}</pre>`).join("") +
-      `<div class="row"><button class="primary" id="yes">Approve write</button><button class="ghost" id="no">Reject</button></div></div>` + steps(r);
+    box.innerHTML = '<div class="approve">' + r.interrupt.map(a =>
+      "<p><b>Dora wants to write</b> " + esc(a.args.file_path || a.args.path || a.name) + "</p>\n" +
+      "       <pre>" + esc(a.args.content || JSON.stringify(a.args, null, 1)) + "</pre>").join("") +
+      '<div class="row"><button class="primary" id="yes">Approve write</button><button class="ghost" id="no">Reject</button></div></div>' + steps(r);
     $("yes").onclick = () => resume(true);
     $("no").onclick = () => resume(false);
     return;
@@ -590,7 +590,7 @@ function showResult(r) {
   const lines = r.answer.split("\n").map(l => l.replace(/\*\*/g, "").replace(/^[-*] /, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim()).filter(Boolean);
   const name = r.why && r.why.found[0] ? r.why.found[0].file : "";
   const gist = (name && lines.find(l => l.includes(name))) || lines[0] || "";
-  $("ansSub").innerHTML = `<span class="speed">Answered in ${r.seconds} s.</span> ${esc(gist.length > 110 ? gist.slice(0, 110) + "…" : gist)}`;
+  $("ansSub").innerHTML = '<span class="speed">Answered in ' + r.seconds + " s.</span> " + esc(gist.length > 110 ? gist.slice(0, 110) + "…" : gist);
   box.innerHTML = renderText(r.answer) + steps(r);
 }
 
@@ -604,9 +604,9 @@ async function call(url, body) {
   const t0 = Date.now();
   // the answer line is always visible, so progress shows there even with every panel collapsed
   const say = () => {
-    const msg = `<span class="loading"><span class="bar"></span>${esc(LOADING[k++ % LOADING.length])}</span>`;
+    const msg = '<span class="loading"><span class="bar"></span>' + esc(LOADING[k++ % LOADING.length]) + "</span>";
     box.innerHTML = msg;
-    setCard("busy", msg + `<span class="meta push">${Math.round((Date.now() - t0) / 1000)} s</span>`);
+    setCard("busy", msg + '<span class="meta push">' + (Math.round((Date.now() - t0) / 1000)) + " s</span>");
   };
   say();
   const timer = setInterval(say, 1800);
@@ -617,9 +617,9 @@ async function call(url, body) {
     showResult(r);
     remember(body.q, r);
   } catch (e) {
-    const msg = `Dora stopped: ${esc(e.message)}. Check the terminal running desirepath.web.`;
-    box.innerHTML = `<span class="err">${msg}</span>`;
-    setCard("fail", `<span class="err">${msg}</span><button type="button" class="ghost push" id="retry">Try again</button>`);
+    const msg = "Dora stopped: " + esc(e.message) + ". Check the terminal where Dora is running.";
+    box.innerHTML = '<span class="err">' + msg + "</span>";
+    setCard("fail", '<span class="err">' + msg + '</span><button type="button" class="ghost push" id="retry">Try again</button>');
     $("retry").onclick = () => call(url, body);
   } finally { clearInterval(timer); $("go").disabled = false; }
 }
@@ -634,15 +634,14 @@ const ask = q => {
 const resume = ok => call("/api/resume", { thread: current.thread, approve: ok, count: current.interrupt.length, q: $("q").value });
 
 $("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (q) ask(q); };
-$("nav").innerHTML = GROUPS.map(([label, color, qs]) => `<div class="navlabel">${label}</div>` +
-  qs.map(d => `<button type="button" data-i="${DEMOS.indexOf(d)}"><span class="ic" style="background:${color}">${DEMOS.indexOf(d) + 1}</span>${esc(d)}</button>`).join("")).join("");
+$("nav").innerHTML = GROUPS.map(([label, color, qs]) => '<div class="navlabel">' + label + "</div>" +
+  qs.map(d => '<button type="button" data-i="' + DEMOS.indexOf(d) + '"><span class="ic" style="background:' + color + '">' + (DEMOS.indexOf(d) + 1) + "</span>" + esc(d) + "</button>").join("")).join("");
 $("nav").onclick = e => { const b = e.target.closest("button"); if (b) ask(DEMOS[b.dataset.i]); };
 
 // opened as a file (double-click, editor preview): there is no server behind it, so say how to open it properly
 if (!/^https?:$/.test(location.protocol)) {
-  setCard("fail", `<span class="err">This page was opened as a file, so Dora can't reach her server.</span>
-    <span class="meta">Run <code>python -m desirepath.web</code>, then open
-    <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a></span>`);
+  setCard("fail", '<span class="err">This page was opened as a file, so Dora is not running behind it.</span> ' +
+    '<span class="meta">Run <code>dora</code>, then open <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a></span>');
   $("go").disabled = true;
   $("hint").hidden = true;
 }

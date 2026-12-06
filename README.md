@@ -33,7 +33,7 @@ where the sidewalk should have been.
 - **The agent** (`agent.py`): a [LangChain Deep Agent](https://github.com/langchain-ai/deepagents)
   on Claude, with five tools over the trail. It can only read files that are in your trail, and
   every write (test cases, map pages) pauses for your approval.
-- **LangSmith**: every run is traced, and `evals.py` scores the agent on use-case questions
+- **LangSmith** (optional): runs can be traced, and `evals.py` scores the agent on use-case questions
   with rule checks and an AI grader.
 
 It ships with a fictional demo world, **Halvard Semiconductors**: one week in the life of
@@ -41,32 +41,26 @@ Maya, a validation engineer, plus a fake intranet. Nothing in it is real.
 
 ## Quick start
 
-You need Python 3.11+ and an [Anthropic API key](https://console.anthropic.com/). A
-[LangSmith](https://smith.langchain.com/) key is optional (for traces, Studio and evals).
-
-macOS / Linux:
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it brings its own Python) and an
+[Anthropic API key](https://console.anthropic.com/). The same commands work on macOS and Windows:
 
 ```bash
-git clone https://github.com/kushagr2602/desire-path && cd desire-path
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env            # then add your keys
-python -m desirepath.seed       # builds the demo trail and fake intranet
-python -m desirepath.web        # open http://127.0.0.1:8765
+uv tool install --python 3.13 "desirepath @ https://github.com/kushagr2602/desire-path/archive/refs/heads/main.zip"
+dora
 ```
 
-Windows (PowerShell):
+Dora asks for your key, then opens the demo in your browser. The key is never saved, so Dora asks at each start.
+To skip the question, set the `ANTHROPIC_API_KEY` environment variable, for example from your password manager.
 
-```powershell
-git clone https://github.com/kushagr2602/desire-path; cd desire-path
-python -m venv .venv; .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env     # then add your keys
-python -m desirepath.seed
-python -m desirepath.web        # open http://127.0.0.1:8765
-```
+| Command | What it does |
+| --- | --- |
+| `dora` | Opens Dora on your own trail, or on the demo if you have none yet |
+| `dora demo` | Opens the demo |
+| `dora collect` | Builds or refreshes your own trail |
+| `dora chat` | Chat in the terminal, approve writes with y/n |
 
-Open the page through the server address, not by double-clicking `web.html`.
+To update, run the install command again with `--reinstall`. To remove Dora, run
+`uv tool uninstall desirepath` and delete the `.desirepath` folder in your home folder.
 
 ### Questions to try
 
@@ -82,33 +76,19 @@ The sidebar on the demo page has all of these, grouped by what they show:
 | *Write a test case for erratum E-07 in the format of our current test plan* | Reads two documents, then asks before writing the file |
 | *Where is the PCIe compliance report?* | "Not in your trail": it never invents a file |
 
-Other ways to run it:
-
-| Command | What it does |
-| --- | --- |
-| `python -m desirepath.cli` | Chat with Dora in the terminal, approve writes with y/n |
-| `langgraph dev` | The same agent in LangSmith Studio (graph view, tool calls, approvals) |
-| `python -m desirepath.evals --offline` | Check the ranking on the demo questions. No keys, no AI calls |
-| `python -m desirepath.evals` | Run the agent on 14 use-case questions in LangSmith, with an AI grader |
-| `/?autoplay` on the demo page | Plays the demo questions by itself, for screen recordings |
-
-If your LangSmith account is in the EU region, add
-`LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com` to `.env`.
-
 **Cost:** each question is a few Claude calls on your own API key. The default model is set
-in `agent.py` and can be changed with `DESIREPATH_MODEL` in `.env`.
+in `agent.py` and can be changed with `DESIREPATH_MODEL` in the [settings](#settings).
 
 ## Real mode: your own trail
 
-Desire Path can also build a trail from your own computer. Everything stays on your machine
-except the questions you send to the AI (and LangSmith traces, if tracing is on).
+Desire Path can also build a trail from your own computer. The trail stays on your
+machine. When you ask something, your question, the matching parts of your trail and the text of any
+document Dora opens go to Anthropic (and to LangSmith, only if you turn tracing on).
 
 ```bash
-python -m desirepath.collect --days 7          # macOS or Windows, auto-detected
-DESIREPATH_TRAIL=data/trail.real.json python -m desirepath.web
+dora collect            # the last 7 days. Run it again to refresh
+dora
 ```
-
-On Windows: `$env:DESIREPATH_TRAIL = "data/trail.real.json"; python -m desirepath.web`
 
 | Signal | macOS | Windows |
 | --- | --- | --- |
@@ -123,10 +103,10 @@ What it keeps, and what it doesn't:
 - **Work only by default.** Pages are kept only from work and docs sites (SharePoint, Confluence,
   GitHub, Stack Overflow, docs pages…). Web searches are kept only if they led to one of those
   pages. YouTube, news and shopping are dropped. `DESIREPATH_KEEP_ALL=1` keeps everything.
-- **Secrets are never read.** Tokens and passwords in URLs and commands are redacted, and files
-  like `.env`, keys and credentials are never collected or opened.
-- **Never committed.** The trail is written to `data/trail.real.json`, which is gitignored.
-  Check it before showing it to anyone.
+- **Secrets are filtered.** Common token and password formats in URLs, commands and meeting titles are
+  redacted, and hidden files and files named like keys and passwords are never collected or opened. Filters miss
+  things: a password typed as a plain argument, or written inside a normal document, can get through.
+- **Yours to check.** The trail is one readable file. Look it over before you use it or show it to anyone.
 
 Safari history needs Full Disk Access for your terminal (System Settings > Privacy & Security).
 
@@ -136,29 +116,34 @@ language, Dora retries with the words translated.
 
 ### Where your data lives
 
-Everything is plain files inside the project folder:
+Everything is plain files in the `.desirepath` folder in your home folder, which only your account can
+open on macOS. Set `DESIREPATH_HOME` to use another folder.
 
 | Path | What's in it |
 | --- | --- |
-| `data/trail.json` | The demo trail (Maya's week), made by `seed.py` |
-| `data/trail.real.json` | Your own trail, made by `collect.py`. A snapshot: run `collect` again to refresh it, then restart the server |
+| `settings.txt` | Your settings, if you make one. No API keys |
+| `data/trail.json` | The demo trail (Maya's week), rebuilt when it gets old |
+| `data/trail.real.json` | Your own trail, made by `dora collect`. Restart Dora after refreshing it |
 | `workspace/intranet/` | The demo world's fake documents |
 | `workspace/pages/` | "Where to find it" pages Dora writes, after you approve |
 | `workspace/tests/` | Test cases Dora writes, after you approve |
 
-Dora can only read and write inside `workspace/`. Delete `workspace/pages/*.md` and
+Dora can read files in your trail and in `workspace/`, and write only to the last two folders. Delete `workspace/pages/*.md` and
 `workspace/tests/*.md` to start fresh.
 
-## Settings (`.env`)
+## Settings
+
+Put the `DESIREPATH_` settings in `.desirepath/settings.txt`, one per line, for example `DESIREPATH_KEEP_ALL=1`.
+The API keys and other `LANGSMITH_` settings are read only from environment variables.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | required | Claude, for the agent |
-| `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | optional | Traces, Studio and evals |
+| `ANTHROPIC_API_KEY` | asked at start | Claude, for the agent |
+| `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | off | Traces, Studio and evals. Set `LANGSMITH_TRACING=true` to send traces |
 | `LANGSMITH_ENDPOINT` | US region | Set to the EU endpoint for EU LangSmith accounts |
 | `DESIREPATH_MODEL` | see `agent.py` | The model Dora uses |
 | `DESIREPATH_JUDGE_MODEL` | same as above | The model that grades answers in `evals.py` |
-| `DESIREPATH_TRAIL` | demo trail | Path to another trail, e.g. `data/trail.real.json` |
+| `DESIREPATH_TRAIL` | your trail, else the demo | Path to another trail |
 | `DESIREPATH_CALENDAR` | `auto` | `feed` (iCal links), `local` (Outlook / macOS Calendar) or `none` |
 | `DESIREPATH_ICS_URLS` | empty | Private iCal links, comma separated. Treat them like passwords |
 | `DESIREPATH_KEEP_ALL` | off | Keep personal browsing too |
@@ -175,23 +160,13 @@ Dora can only read and write inside `workspace/`. Delete `workspace/pages/*.md` 
 | `desirepath/seed.py` | The fictional demo world |
 | `desirepath/collect.py`, `collectors.py` | Real mode: builds a trail from your computer |
 | `desirepath/redact.py` | Strips secrets from commands and URLs |
-| `desirepath/evals.py` | Use-case questions, rule checks and the AI grader (LangSmith) |
+| `desirepath/app.py`, `home.py` | The `dora` command, and where it keeps files |
+| `tests/` | Not installed. Security checks, and use-case questions, rule checks and the AI grader (LangSmith) |
 
 ## Contributing
 
-We'd love more contributors! Desire Path started as a one-evening hackathon project, and there
-is plenty left to build. Open an issue to share an idea or report a bug, or send a pull request.
-
-Good places to start:
-
-- **More signals:** Linux file history, terminal history on Windows (PowerShell), more browsers
-- **Calendar:** an easier macOS Calendar setup, without `icalBuddy`
-- **Ranking:** smarter matching in `trail.py`, for example across languages
-- **The demo page:** accessibility, a phone layout, new views of the trail
-- **Evals:** more real-world questions in `evals.py`
-
-Before a pull request, run `python -m desirepath.evals --offline` (no keys needed) and make
-sure it still passes. Please keep the demo world fictional, and never commit a real trail or `.env`.
+We'd love more contributors! Ideas, places to start and developer setup are in
+[CONTRIBUTING.md](https://github.com/kushagr2602/desire-path/blob/main/CONTRIBUTING.md).
 
 ## Credits
 

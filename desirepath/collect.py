@@ -1,10 +1,9 @@
 """Build a trail from YOUR machine: browser history, file history, shell history, calendar.
 
-    python -m desirepath.collect --days 7                       # Mac or Windows, auto-detects
-    python -m desirepath.collect --days 7 --ics ~/Downloads/calendar.ics
-    DESIREPATH_TRAIL=data/trail.real.json python -m desirepath.cli
+    dora collect                                  # last 7 days, macOS or Windows
+    dora collect --days 14 --ics ~/Downloads/calendar.ics
 
-Writes data/trail.real.json (gitignored). Everything stays on this machine.
+Writes one file on this machine and sends nothing. Look it over, then run dora.
 Secrets in commands and URLs are redacted before writing.
 """
 from __future__ import annotations
@@ -22,12 +21,12 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from desirepath import collectors
+from desirepath.home import ROOT, SETTINGS, load_settings
 from desirepath.trail import is_secret
 from desirepath.redact import redact_text, redact_url
 
-ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "trail.real.json"
-SKIP_EXT = {".app", ".dmg", ".pkg", ".ds_store", ".plist", ".tmp", ".part", ".crdownload", ".lnk"}
+SKIP_EXT = {".app", ".dmg", ".pkg", ".ds_store", ".tmp", ".part", ".crdownload", ".lnk"}
 
 
 def local(dt: datetime) -> str:
@@ -48,7 +47,7 @@ def mac_file_history(days: int, limit: int = 600) -> list[dict]:
     events, seen = [], set()
     for root in roots:
         try:
-            out = subprocess.run(["mdfind", "-onlyin", str(root), "-attr", "kMDItemLastUsedDate", query],
+            out = subprocess.run(["/usr/bin/mdfind", "-onlyin", str(root), "-attr", "kMDItemLastUsedDate", query],
                                  capture_output=True, text=True, timeout=60).stdout
         except (OSError, subprocess.TimeoutExpired):
             continue
@@ -173,7 +172,7 @@ def fetch_ics(url: str, days: int) -> list[dict]:
 
 
 def ics_urls(cli: list[str]) -> list[str]:
-    """--ics-url flags plus DESIREPATH_ICS_URLS from .env (comma separated), so the secret
+    """--ics-url flags plus DESIREPATH_ICS_URLS from the settings file (comma separated), so the secret
     link doesn't land in shell history."""
     env = [u for u in os.getenv("DESIREPATH_ICS_URLS", "").split(",") if u.strip()]
     return cli + env
@@ -315,18 +314,14 @@ def main() -> None:
     ap.add_argument("--ics", action="append", default=[], help="calendar export (.ics); repeatable")
     ap.add_argument("--ics-url", action="append", default=[],
                     help="private iCal feed URL (Google Calendar secret address, Outlook.com, iCloud); "
-                         "repeatable. Prefer DESIREPATH_ICS_URLS in .env to keep it out of shell history")
+                         "repeatable. Prefer DESIREPATH_ICS_URLS in the settings file to keep it out of shell history")
     ap.add_argument("--calendar", choices=["auto", "feed", "local", "none"], default=None,
                     help="feed = only iCal feeds (Google Calendar etc.), local = Outlook / macOS Calendar, "
-                         "none = no calendar. Default (auto, or DESIREPATH_CALENDAR in .env): feeds if any "
+                         "none = no calendar. Default (auto, or DESIREPATH_CALENDAR in the settings file): feeds if any "
                          "are configured, otherwise the local calendar app")
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
-    try:
-        from dotenv import load_dotenv
-        load_dotenv()
-    except ImportError:
-        pass
+    load_settings()
 
     system = platform.system()
     urls = ics_urls(a.ics_url)
@@ -348,13 +343,15 @@ def main() -> None:
         files = []
     if mode == "feed":
         if not (urls or a.ics):
-            print("  calendar: no feed configured. Set DESIREPATH_ICS_URLS in .env "
+            print(f"  calendar: no feed configured. Set DESIREPATH_ICS_URLS in {SETTINGS} "
                   "(Google Calendar > Settings > Integrate calendar > Secret address in iCal format)")
         for ics in a.ics:
             cal += parse_ics(ics, a.days)
         for url in urls:
             cal += fetch_ics(url, a.days)
     print(f"  calendar source: {'Google/iCal feed' if mode == 'feed' else 'local app' if mode == 'local' else 'none'}")
+    for e in cal:
+        e["text"] = redact_text(e["text"])
     events += files + cal
     secret = [e for e in events if is_secret(e.get("path"))]
     events = [e for e in events if not is_secret(e.get("path"))]
@@ -363,13 +360,17 @@ def main() -> None:
     if secret:
         print(f"  left out {len(secret)} secrets file(s) (.env, keys, credentials)")
 
+    if not events:
+        raise SystemExit("Found nothing to collect, so no trail was written. Try more days: dora collect --days 30")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).touch(mode=0o600)
+    Path(a.out).chmod(0o600)  # other accounts on this machine can't read it (no effect on Windows)
     Path(a.out).write_text(json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False),
                         encoding="utf-8")  # Windows defaults to cp1252 and crashes on emoji / CJK titles
     print(f"{system}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     for r in reports:
         print(f"  {r.name}: {r.events} events" + (f"  ({r.error})" if r.error else ""))
-    print(f"wrote {a.out}\nrun:  DESIREPATH_TRAIL={a.out} python -m desirepath.cli")
+    print(f"wrote {a.out}\nLook it over, then run: dora")
 
 
 if __name__ == "__main__":

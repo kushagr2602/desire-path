@@ -5,3 +5,9 @@ __pycache__/
 .langgraph_api/
 .DS_Store
 data/trail.real.json
+settings.txt
+*.egg-info/
+build/
+.claude/
+workspace/pages/*.md
+workspace/tests/*.md

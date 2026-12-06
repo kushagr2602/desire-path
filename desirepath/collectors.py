@@ -298,7 +298,7 @@ def classify_url(url: str, title: str, ts: datetime, source: str) -> Event | Non
 # ----------------------------------------------------------------------- top level
 
 def keep_all() -> bool:
-    """DESIREPATH_KEEP_ALL=1 in .env: keep every titled page and every search, personal browsing
+    """DESIREPATH_KEEP_ALL=1 in the settings file: keep every titled page and every search, personal browsing
     included (YouTube, news, shopping). Off by default so a shared demo never shows private browsing."""
     return os.getenv("DESIREPATH_KEEP_ALL", "").strip().lower() in ("1", "true", "yes")
 

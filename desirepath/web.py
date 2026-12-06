@@ -121,7 +121,17 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _ours(self) -> bool:
+        """Only this page may talk to the server. The Host check stops DNS rebinding (another site
+        reading the trail); the Origin check stops other sites from posting questions."""
+        port = self.server.server_port
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        return self.headers.get("Host") in hosts and (origin is None or origin in {f"http://{h}" for h in hosts})
+
     def do_GET(self):
+        if not self._ours():
+            return self._send(403, {"error": "forbidden"})
         if self.path.split("?")[0] == "/":
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if self.path == "/api/trail":
@@ -130,6 +140,8 @@ class Handler(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        if not self._ours():
+            return self._send(403, {"error": "forbidden"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         t0 = time.time()
         try:
@@ -150,6 +162,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"error": f"{type(e).__name__}: {e}"})
 
 
+def serve(port: int = 8765) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
 if __name__ == "__main__":
     print("Dora demo: http://127.0.0.1:8765")
-    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+    serve().serve_forever()

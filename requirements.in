@@ -1,0 +1,7 @@
+deepagents>=0.7.42
+langchain-anthropic>=1.0
+langsmith
+python-dotenv
+pypdf
+pywin32; sys_platform == "win32"
+colorama; sys_platform == "win32"

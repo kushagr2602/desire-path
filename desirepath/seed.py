@@ -10,7 +10,8 @@ import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from desirepath.home import ROOT
+
 TENANT = "https://halvard.sharepoint.com/sites"
 
 # ---- the fake SharePoint: path -> extracted text ------------------------------------

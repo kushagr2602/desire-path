@@ -4,17 +4,18 @@ LangSmith Studio:  langgraph dev          (uses `agent` below)
 Terminal:          python -m desirepath.cli
 """
 import os
-from pathlib import Path
 
 from deepagents import create_deep_agent
 from deepagents.backends import FilesystemBackend
 from deepagents.middleware.filesystem import FilesystemPermission
-from dotenv import load_dotenv
 
+from desirepath.home import ROOT, load_settings
 from desirepath.tools import TOOLS
 
-load_dotenv()
-WORKSPACE = Path(__file__).resolve().parent.parent / "workspace"
+load_settings()
+if not (os.getenv("LANGSMITH_API_KEY") or os.getenv("LANGCHAIN_API_KEY")):
+    os.environ["LANGSMITH_TRACING"] = "false"  # with tracing on and no key, langsmith still uploads the trail
+WORKSPACE = ROOT / "workspace"
 
 SYSTEM_PROMPT = """You are Dora, an assistant that follows the user's desire paths and that knows where the user's things live: files on their
 laptop, SharePoint/OneDrive, web pages, because it has read the user's own trail: browser searches and

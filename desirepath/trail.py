@@ -12,7 +12,8 @@ from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from desirepath.home import ROOT
+
 INTRANET = ROOT / "workspace" / "intranet"
 WINDOW = timedelta(minutes=20)
 
@@ -39,7 +40,7 @@ def toks(s: str) -> set[str]:
 
 
 def load(path: str | None = None) -> list[dict]:
-    p = Path(path or os.getenv("DESIREPATH_TRAIL", ROOT / "data" / "trail.json"))
+    p = Path(path or os.getenv("DESIREPATH_TRAIL") or ROOT / "data" / "trail.json")
     evs = json.loads(p.read_text(encoding="utf-8"))
     for e in evs:
         e["_t"] = datetime.fromisoformat(e["ts"])
@@ -48,15 +49,20 @@ def load(path: str | None = None) -> list[dict]:
 
 TEXT_EXT = {".txt", ".md", ".csv", ".json", ".py", ".yaml", ".yml", ".log", ".tsv", ".html"}
 
-# files whose contents must never reach the model, even if they are in the trail
+# files whose contents must never reach the model, even if they are in the trail:
+# every hidden file, anything in a hidden folder, and names that sound like keys or passwords
 SECRET_FILE = re.compile(
-    r"(?i)(^|[\\/])(\.env(\.[^\\/]*)?|\.netrc|\.npmrc|\.pypirc|\.git-credentials|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*"
+    r"(?i)(^|[\\/])(\.[^\\/]+|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*"
     r"|[^\\/]*(credential|secret|password|passwd|token|apikey|api_key)[^\\/]*"
     r"|[^\\/]*\.(pem|key|p12|pfx|kdbx|keystore|jks|ovpn))$")
+HIDDEN_FOLDER = re.compile(r"(^|[\\/])\.[^\\/.][^\\/]*[\\/]")
 
 
 def is_secret(path: str | None) -> bool:
-    return bool(path and SECRET_FILE.search(path.split("?")[0].rstrip("/\\")))
+    if not path:
+        return False
+    path = path.split("?")[0].rstrip("/\\")
+    return bool(SECRET_FILE.search(path) or ("://" not in path and HIDDEN_FOLDER.search(path)))
 
 
 def snippet(path: str | None, n: int = 240) -> str:
@@ -81,9 +87,9 @@ def extract_text(path: str, limit: int = 4000) -> str:
     if lp.suffix.lower() in TEXT_EXT:
         return lp.read_text(encoding="utf-8", errors="replace")[:limit]
     if lp.suffix.lower() in {".docx", ".doc", ".rtf", ".odt", ".html", ".webarchive"}:
-        import shutil, subprocess
-        if shutil.which("textutil"):
-            out = subprocess.run(["textutil", "-convert", "txt", "-stdout", str(lp)],
+        import subprocess
+        if Path("/usr/bin/textutil").exists():   # full path: never a look-alike earlier on PATH
+            out = subprocess.run(["/usr/bin/textutil", "-convert", "txt", "-noload", "-stdout", str(lp)],
                                  capture_output=True, text=True, timeout=30).stdout
             return out[:limit]
     if lp.suffix.lower() == ".pdf":

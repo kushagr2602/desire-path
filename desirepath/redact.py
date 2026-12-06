@@ -16,13 +16,19 @@ _PATTERNS = [
     (re.compile(r"AKIA[0-9A-Z]{16}"), R),
     (re.compile(r"AIza[0-9A-Za-z_\-]{35}"), R),
     (re.compile(r"hf_[A-Za-z0-9]{20,}"), R),
+    (re.compile(r"glpat-[A-Za-z0-9_\-]{16,}|lsv2_[a-z]{2}_[A-Za-z0-9_]{16,}"), R),
+    (re.compile(r"(hooks\.slack\.com/services/)[A-Za-z0-9/]+"), r"\1" + R),
+    # curl -u user:pass, docker login -p PASS, aws configure set aws_secret_access_key VALUE
+    (re.compile(r"(\s(?:-u|--user)[\s=]*['\"]?[^\s:'\"]+:)[^\s'\"]+"), r"\1" + R),
+    (re.compile(r"(\blogin\b.*?\s-p\s+)\S+"), r"\1" + R),
+    (re.compile(r"(?i)(configure\s+set\s+\S*(?:key|token|secret)\S*\s+)\S+"), r"\1" + R),
     (re.compile(r"eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}"), R),  # JWT
     (re.compile(r"(?i)(bearer|token|basic)\s+[A-Za-z0-9_\-\.=:+/]{12,}"), r"\1 " + R),
     # KEY=value where the name looks secret (export FOO_TOKEN=..., --api-key=...)
     (re.compile(r"(?i)\b([A-Z0-9_\-]*(?:key|token|secret|passw(?:or)?d|pwd|credential|auth)[A-Z0-9_\-]*)"
-                r"(\s*[=:]\s*)(['\"]?)[^\s'\"]+\3"), r"\1\2" + R),
+                r"(\s*[=:]\s*)(?:'[^']*'|\"[^\"]*\"|[^\s'\"]+)"), r"\1\2" + R),
     # --api-key VALUE, --password VALUE
-    (re.compile(r"(?i)(--[a-z0-9\-]*(?:key|token|secret|password|passwd)[a-z0-9\-]*\s+)(['\"]?)[^\s'\"]+\2"),
+    (re.compile(r"(?i)(--[a-z0-9\-]*(?:key|token|secret|password|passwd)[a-z0-9\-]*\s+)(?:'[^']*'|\"[^\"]*\"|[^\s'\"]+)"),
      r"\1" + R),
     # mysql -pSECRET, sshpass -p SECRET
     (re.compile(r"(\s-p)(?!\s*\d+\b)\S{3,}"), r"\1" + R),

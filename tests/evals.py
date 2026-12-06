@@ -1,8 +1,8 @@
 """Smoke questions 1-4 plus harder use-case questions, as a LangSmith dataset + eval.
 
-    python -m desirepath.evals --offline   # trail.py ranking only: no API keys, no LLM, ~1s
-    python -m desirepath.evals             # real agent on LangSmith dataset, rule checks + AI grader
-    python -m desirepath.evals --no-judge  # same, rule checks only (cheaper)
+    python tests/evals.py --offline   # trail.py ranking only: no API keys, no LLM, ~1s
+    python tests/evals.py             # real agent on LangSmith dataset, rule checks + AI grader
+    python tests/evals.py --no-judge  # same, rule checks only (cheaper)
 
 Full mode needs ANTHROPIC_API_KEY and LANGSMITH_API_KEY in .env. Writes the agent proposes
 (/tests, /pages) are captured from the approval request and then rejected, so an eval run never
@@ -19,10 +19,12 @@ import os
 import re
 import sys
 import uuid
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-from desirepath import trail
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from desirepath import trail  # noqa: E402
 
 DATASET = "desire-path-usecases"
 V4 = "ADC_TestPlan_v4.docx"
@@ -334,7 +336,7 @@ def report(client, experiment: str) -> None:
 
 
 def main() -> None:
-    load_dotenv()
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", action="store_true", help="check trail.py ranking only, no LLM")
     ap.add_argument("--no-judge", action="store_true", help="skip the AI grader (rule checks only)")
