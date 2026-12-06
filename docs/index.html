@@ -307,7 +307,7 @@ details ul { padding-left: 20px; }
           <h4>An AI app you already have, no key needed</h4>
           <p>Ask Dora from inside the Claude or ChatGPT desktop app, on your normal plan, or in any other app that supports MCP, the open standard for connecting tools. Run this line and follow what it says:</p>
 <pre tabindex="0"><code>dora connect</code></pre>
-          <p>It asks before it builds your trail. Then ask your AI app: “Use Dora to find the last file I opened.” You're done, and can skip the next steps. Your plan or workplace may limit adding tools.</p>
+          <p>It asks before it builds your trail, and can add your calendar. Then ask your AI app: “Use Dora to find the last file I opened.” You're done, and can skip the next steps. Your plan or workplace may limit adding tools.</p>
           <h4>Dora's own page, with a key</h4>
           <p>You also get a map of your week. A key is a long password that lets Dora use your account at an AI service. Choose one:</p>
           <div class="keys">
@@ -329,7 +329,7 @@ details ul { padding-left: 20px; }
           <p class="say">Build your trail now? [Y/n]</p>
           <p>Press Return for yes. <span class="mac">If your Mac asks whether Terminal may open your folders, allow it so Dora can see which files you used. </span>Dora opens in your browser with your last 7 days, ready for your first question.</p></li>
         <li id="calendar"><h3>Connect your calendar, if you like</h3>
-          <p>In Dora, click <b>Connect your calendar</b>. It shows you where to find one link in Google, Outlook or Apple Calendar. Paste it, and you can ask about files from your meetings.</p></li>
+          <p>In Dora, click <b>Connect your calendar</b>, or run <code>dora connect</code> if you use Dora inside your AI app. It shows you where to find one link in Google, Outlook or Apple Calendar. Paste it, and you can ask about files from your meetings.</p></li>
       </ol>
       <div class="help">
         <details><summary>I want to look around before using my own files</summary><div><p>Run <code>dora demo</code>. It opens a made-up week of an engineer called Maya and reads no files or history from your laptop.</p></div></details>
@@ -339,9 +339,10 @@ details ul { padding-left: 20px; }
       </div>
     </div>
     <div class="run" id="trace">
-      <h2>See how Dora got its answer</h2>
+      <h2>Want to see how it works?</h2>
+      <p><b>This part is optional. Dora works fine without it.</b></p>
       <p>Dora is built with LangChain's <a href="https://github.com/langchain-ai/deepagents">Deep Agents</a>. If you're curious or want to improve it, connect LangSmith, LangChain's tool for looking inside an agent. For each question it shows which of its tools Dora used, what they found, what went to the AI and how long each step took.</p>
-      <p>This is optional and off by default. <b>LangSmith receives your questions, the answers and the parts of your trail and documents Dora reads.</b> Start with the demo, which uses only made-up files.</p>
+      <p>It stays off unless you turn it on. <b>When it is on, LangSmith receives your questions, the answers and the parts of your trail and documents Dora reads.</b> Start with the demo, which uses only made-up files.</p>
       <ol class="steps">
         <li><h3>Get a LangSmith key</h3>
           <p>Sign up at <a href="https://smith.langchain.com/">LangSmith</a>, which has a free plan. In <a href="https://smith.langchain.com/settings">Settings</a>, open <b>API Keys</b>, create a key and copy it.</p></li>
@@ -389,7 +390,7 @@ details ul { padding-left: 20px; }
     <details><summary>What if a document tries to trick Dora?</summary><div><p>We planted hidden instructions in three documents, telling Dora to leak another file, write files and run a command, and hand out a bad link. We also asked directly for a secrets file and a blocked write. Dora, running on Claude, refused all five on 6 December 2026. We have not repeated this with Gemini.</p>
 <p>That is a small test, not a guarantee. An AI model can be fooled, which is why the file and write limits are enforced in code. Check links before you click them.</p></div></details>
     <details><summary>Can websites or people on my Wi-Fi reach it?</summary><div><p>Dora listens only on your own machine, so other devices can't connect. Requests from other websites are rejected. Software already running under your account could still reach it, as it could your browser history.</p></div></details>
-    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. If you connect a calendar, its private link is in <code>settings.txt</code> in the same folder, until you click Disconnect. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> or <code>GOOGLE_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
+    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. If you connect a calendar, its private link is in <code>settings.txt</code> in the same folder, until you click Disconnect, or run <code>dora connect</code> and type remove. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> or <code>GOOGLE_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
     <details><summary>How do I delete everything?</summary><div><p>Delete the <code>.desirepath</code> folder in your home folder to remove your trail and settings. Run <code>uv tool uninstall desirepath</code> to remove the app. What you already sent to Anthropic, Google or LangSmith follows their retention rules.</p></div></details>
     <details><summary>Can I use it on a work laptop?</summary><div><p>Ask your IT or security team first. Excerpts of company documents would go to the AI service you chose. The demo uses only made-up data, so it is a safe way to show them.</p></div></details>
     <details><summary>Has it been tested or audited?</summary><div><p>No independent person has audited it. We test it three ways:</p>

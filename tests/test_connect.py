@@ -57,6 +57,42 @@ def test_claude_file():
         assert {m["icon"], m["server"]["entry_point"]} <= set(z.namelist())
 
 
+def test_calendar_questions():
+    import builtins
+    import contextlib
+    import getpass
+    import io
+    from desirepath import collect
+    link, f, said = "https://x.io/secret-link.ics", "trail.json", []
+    old = builtins.input, getpass.getpass, collect.connect_calendar, collect.ics_urls
+
+    def fake(url, trail_file):
+        said.append(url)
+        if url == "bad":
+            raise ValueError("That is not a calendar link.")
+        if url == "broken":
+            raise OSError(link)
+        return 3
+
+    def closed(*a):
+        raise EOFError
+
+    def run(connected, answer, *links, reply=True):
+        said.clear()
+        pasted = iter([*links, ""])
+        builtins.input, getpass.getpass = answer, lambda *a: next(pasted)
+        collect.connect_calendar, collect.ics_urls = fake, lambda cli: [link] if connected else []
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            connect.calendar(lambda q: reply, f)
+        assert "secret-link" not in out.getvalue()
+        return list(said)
+    assert run(False, closed, "bad", "broken", link) == ["bad", "broken", link]    # a wrong link can be tried again
+    assert run(False, closed) == [] and run(False, closed, link, reply=False) == []
+    assert run(True, lambda q: "") == [] and run(True, closed) == []               # kept unless they type remove
+    assert run(True, lambda q: "remove") == [""]
+    builtins.input, getpass.getpass, collect.connect_calendar, collect.ics_urls = old
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -71,7 +71,7 @@ To update, run the install command again with `--reinstall`. To remove Dora, run
 
 ### Use it inside your AI app, with no API key
 
-`dora connect` builds your trail if you say yes, then shows how to add Dora to the Claude desktop app, the ChatGPT desktop
+`dora connect` builds your trail if you say yes, offers to add your calendar, then shows how to add Dora to the Claude desktop app, the ChatGPT desktop
 app or any other app that supports [MCP](https://modelcontextprotocol.io). The app starts `dora mcp`, which can search your
 trail and read files in it, and can't write. What it finds goes to the company behind that app.
 
@@ -115,7 +115,7 @@ dora collect --days 14      # go back further
 | Browser history | Chrome, Edge, Arc, Brave, Safari, Firefox | Chrome, Edge |
 | Files you opened | Spotlight (Documents, Desktop, Downloads, OneDrive/SharePoint sync folders) | Office recent files (including SharePoint links) and Recent Items |
 | Calendar | `.ics` export, or macOS Calendar via `brew install ical-buddy` | Outlook desktop, or `.ics` export |
-| Calendar, any OS | Google Calendar, Outlook.com or iCloud through a private link: click **Connect your calendar** in Dora | same |
+| Calendar, any OS | Google Calendar, Outlook.com or iCloud through a private link: click **Connect your calendar** in Dora, or run `dora connect` | same |
 | Terminal | zsh, bash, fish history | not yet |
 
 What it keeps, and what it doesn't:

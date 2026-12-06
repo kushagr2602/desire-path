@@ -126,7 +126,7 @@ def main() -> None:
         ensure_trail("the AI app you connect")
         if not OWN.exists():
             sys.exit("Dora needs a trail to search. Run dora connect again when you want to build one.")
-        return connect.main(yes)
+        return connect.main(yes, os.getenv("DESIREPATH_TRAIL") or str(OWN))
     ap = argparse.ArgumentParser(prog="dora", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", nargs="?", choices=["demo", "collect", "chat", "connect"])
     ap.add_argument("--port", type=int, default=8765)
