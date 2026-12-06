@@ -136,6 +136,7 @@ summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right:
 details[open] summary::after { transform: rotate(-135deg); }
 summary:hover { color: var(--violet); }
 details div { padding: 0 40px 10px 0; }
+details .cmd { padding: 0; }
 details p, details ul { margin: 0 0 12px; max-width: 66ch; }
 details ul { padding-left: 20px; }
 
@@ -317,6 +318,30 @@ details ul { padding-left: 20px; }
         <details><summary>How do I stop, reopen or update it?</summary><div><p>Press Control and C in the terminal to stop. Run <code>dora</code> to open it again. It asks for your key each time, because it never saves it, and offers to refresh a trail that is more than a day old. To update, run the install line again with <code>--reinstall</code> at the end.</p></div></details>
       </div>
     </div>
+    <div class="run" id="trace">
+      <h2>See how Dora got its answer</h2>
+      <p>Dora is built with LangChain's <a href="https://github.com/langchain-ai/deepagents">Deep Agents</a>. If you're curious or want to improve it, connect LangSmith, LangChain's tool for looking inside an agent. For each question it shows which of its tools Dora used, what they found, what went to the AI and how long each step took.</p>
+      <p>This is optional and off by default. <b>LangSmith receives your questions, the answers and the parts of your trail and documents Dora reads.</b> Start with the demo, which uses only made-up files.</p>
+      <ol class="steps">
+        <li><h3>Get a LangSmith key</h3>
+          <p>Sign up at <a href="https://smith.langchain.com/">LangSmith</a>, which has a free plan. In <a href="https://smith.langchain.com/settings">Settings</a>, open <b>API Keys</b>, create a key and copy it.</p></li>
+        <li><h3>Give the key to your terminal</h3>
+          <p>If Dora is running, stop it with Control and C. Run this line, paste the key and press Return. <span class="mac">Nothing shows while you paste.</span><span class="win">The key is visible while you paste, so check nobody is watching.</span></p>
+<pre class="mac" tabindex="0"><code>read -rs LANGSMITH_API_KEY &amp;&amp; export LANGSMITH_API_KEY</code></pre>
+<pre class="win" tabindex="0"><code>$env:LANGSMITH_API_KEY = Read-Host "LangSmith key"</code></pre></li>
+        <li><h3>Start the demo with tracing on</h3>
+<pre class="mac" tabindex="0"><code>LANGSMITH_TRACING=true LANGSMITH_PROJECT=dora dora demo</code></pre>
+<pre class="win" tabindex="0"><code>$env:LANGSMITH_TRACING="true"; $env:LANGSMITH_PROJECT="dora"; dora demo</code></pre>
+          <p>Ask a question, then open the project called <b>dora</b> in LangSmith. To trace your own files, use the same line without <code>demo</code> at the end.</p></li>
+      </ol>
+      <div class="help">
+        <details><summary>How do I turn tracing off?</summary><div><p>Stop Dora with Control and C and close that terminal window. Dora starts without tracing in a new one. Traces you already sent stay in LangSmith until you delete them or they expire.</p></div></details>
+        <details><summary>The terminal says “403 Forbidden”</summary><div><p>Dora still answers, but LangSmith refused the trace. If your LangSmith account is in the EU, run this in the same terminal window and start Dora again:</p>
+<pre class="mac" tabindex="0"><code>export LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com</code></pre>
+<pre class="win" tabindex="0"><code>$env:LANGSMITH_ENDPOINT="https://eu.api.smith.langchain.com"</code></pre>
+<p>Otherwise, check that the key is right and that your LangSmith account has a plan, including the free one.</p></div></details>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -331,7 +356,7 @@ details ul { padding-left: 20px; }
 <li>meeting titles and times, if you connect your calendar or Dora finds Outlook on Windows</li></ul>
 <p>Shopping, news and video sites are dropped. Personal files are not: if you opened a tax PDF in Downloads, its name is in the trail. You can open the trail file and delete any line.</p></div></details>
     <details><summary>What leaves my laptop?</summary><div><p>When you ask something, your question, the matching parts of your trail and the text of any document Dora opens go to the AI service whose key you use: Anthropic, under <a href="https://www.anthropic.com/legal/commercial-terms">its terms</a>, or Google, under <a href="https://ai.google.dev/gemini-api/terms">its terms</a>. Free Gemini keys have weaker privacy: outside the EEA, the UK and Switzerland, Google may use that content to improve its products, and people may review it.</p>
-<p>We run no server and collect no analytics. The app page loads its font from Google. LangSmith tracing is off unless you turn it on, and then it receives the same content.</p></div></details>
+<p>We run no server and collect no analytics. The app page loads its font from Google. <a href="#trace">LangSmith tracing</a> is off unless you turn it on, and then it receives the same content.</p></div></details>
     <details><summary>Can Dora read any file on my computer?</summary><div><p>No. Dora can open files listed in your trail and files in its own workspace folder. Hidden files and folders, and files named like keys or passwords, are refused even if they are in the trail. It reads up to the first 4,000 characters of a document.</p></div></details>
     <details><summary>Can Dora change files or run commands?</summary><div><p>Dora can only write to two folders of its own, <code>workspace/pages</code> and <code>workspace/tests</code> inside <code>.desirepath</code>, and shows you each file for approval first. Writing anywhere else is blocked in code. Dora has no way to run commands.</p></div></details>
     <details><summary>Can Dora see my passwords?</summary><div><p>Dora never opens the passwords saved in your browser or password manager. It also:</p>
@@ -391,7 +416,7 @@ show(0);
 
 // setup: Mac or Windows, and a copy button on every command
 function pick(os) {
-  $("run").dataset.os = os;
+  document.querySelectorAll(".run").forEach(r => r.dataset.os = os);
   document.querySelectorAll(".os button").forEach(b => b.setAttribute("aria-pressed", b.dataset.os === os));
 }
 document.querySelectorAll(".os button").forEach(b => b.onclick = () => pick(b.dataset.os));
