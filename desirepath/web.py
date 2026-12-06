@@ -112,6 +112,18 @@ def story(result: dict, question: str, thread: str, t0: float) -> dict:
             "interrupt": interrupt, "seconds": round(time.time() - t0, 1), "why": why}
 
 
+def explain(e: Exception) -> str:
+    """The usual key problems in words people can act on. The AI services' own text is long and technical."""
+    text, code = str(e).lower(), getattr(e, "status_code", None) or getattr(e, "code", None)
+    if "credit balance" in text:
+        return "Your Claude account has no credit left. Add some at platform.claude.com/settings/billing, then ask again"
+    if code in (401, 403) or "unauthenticated" in text or "api key not valid" in text or "authentication" in text:
+        return "The AI service refused your key. Stop Dora with Ctrl+C, start it again and paste the whole key"
+    if code == 429 or "resource_exhausted" in text or "rate_limit" in text:
+        return "You reached your key's limit. Wait a minute and ask again. Free keys also have a daily limit"
+    return f"{type(e).__name__}: {e}"
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code: int, body, ctype="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -162,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "not found"})
             self._send(200, story(result, body.get("q", ""), thread, t0))
         except Exception as e:  # show the agent's error in the page instead of a dead spinner
-            self._send(500, {"error": f"{type(e).__name__}: {e}"})
+            self._send(500, {"error": explain(e)})
 
     def _calendar(self, url: str):
         own = os.getenv("DESIREPATH_TRAIL")

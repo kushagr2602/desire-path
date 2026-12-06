@@ -115,6 +115,10 @@ p code, li code { font: .88em ui-monospace, "SF Mono", Menlo, monospace; overflo
 .cmd { position: relative; margin: 12px 0 14px; }
 .cmd pre { margin: 0; padding: 18px 104px 18px 22px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cmd button { position: absolute; right: 10px; top: 10px; min-width: 80px; padding: 8px 14px; border: 0; border-radius: 11px; background: #fff; color: #000; font-size: 14px; font-weight: 600; }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin: 18px 0; }
+.keys h4 { margin: 0 0 4px; font-size: 17px; }
+.keys ol { margin: 0 0 12px; padding-left: 20px; }
+.keys li { margin-bottom: 6px; }
 .say { display: inline-block; padding: 8px 14px; border-radius: 12px; background: #ffffff80; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
 .help { margin-top: 12px; padding: 4px 28px; border-radius: 24px; background: #fff; }
 .help details:first-child { border-top: 0; }
@@ -138,7 +142,7 @@ details ul { padding-left: 20px; }
 @media (max-width: 860px) {
   .screen { padding-inline: 28px; }
   .cards { grid-template-columns: 1fr 1fr; }
-  .ground > div, .uses dl { grid-template-columns: 1fr; }
+  .ground > div, .uses dl, .keys { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   header .notch { gap: 16px; }
@@ -180,7 +184,7 @@ details ul { padding-left: 20px; }
     <a class="btn" href="#run">Set up Dora</a>
     <a class="btn light" href="#ask">See what you can ask</a>
   </div>
-  <ul class="facts"><li><a href="https://github.com/kushagr2602/desire-path">Open source on GitHub</a></li><li>macOS, Windows in beta</li><li>Uses your own Anthropic key</li></ul>
+  <ul class="facts"><li><a href="https://github.com/kushagr2602/desire-path">Open source on GitHub</a></li><li>macOS, Windows in beta</li><li>Claude or Gemini, with your own key</li></ul>
 
   <div class="screen">
     <div class="panel notch">
@@ -265,7 +269,7 @@ details ul { padding-left: 20px; }
     <div>
       <h2>Your trail is a file on your laptop</h2>
       <p>Dora never opens your browser's saved passwords. It skips password managers, sign-in pages and files named like passwords, and blanks out passwords it recognises in the documents it reads.</p>
-      <p>When you ask something, the question and the matching parts of your trail go to Claude. Dora asks before writing any file. <a href="#security">Read the security answers</a>.</p>
+      <p>When you ask something, the question and the matching parts of your trail go to the AI you chose, Claude or Gemini. Dora asks before writing any file. <a href="#security">Read the security answers</a>.</p>
     </div>
     <div class="run" id="run">
       <h2>Set up Dora</h2>
@@ -283,8 +287,21 @@ details ul { padding-left: 20px; }
           <p>When it finishes, close the terminal and open a new one.</p></li>
         <li><h3>Install Dora</h3>
 <pre tabindex="0"><code>uv tool install --python 3.13 "desirepath @ https://github.com/kushagr2602/desire-path/archive/refs/heads/main.zip"</code></pre></li>
-        <li><h3>Get an Anthropic API key</h3>
-          <p>Dora thinks with Claude, on your own account. Sign in to the <a href="https://console.anthropic.com/">Anthropic Console</a>, add some credit, and create a key. Each question costs a few Claude calls.</p></li>
+        <li id="key"><h3>Get a key for the AI</h3>
+          <p>Dora needs an AI service to understand your questions. A key is a long password that lets Dora use your account there. Choose one:</p>
+          <div class="keys">
+            <div><h4>Claude</h4>
+              <p>What we build and test with. About 1 to 3 cents a question in our tests, more for long documents.</p>
+              <ol><li><a href="https://platform.claude.com/">Open the Claude Console</a> and sign up. This is separate from a Claude chat subscription.</li>
+              <li>Go to <a href="https://platform.claude.com/settings/billing">Billing</a> and buy a small amount of credit.</li>
+              <li>Go to <a href="https://platform.claude.com/settings/keys">API keys</a>, click <b>Create key</b>, and copy it.</li></ol></div>
+            <div><h4>Gemini, with a free tier</h4>
+              <p>New in Dora, and not yet tested with a real key. Free use has a daily limit.</p>
+              <ol><li><a href="https://aistudio.google.com/apikey">Open Google AI Studio</a> and sign in with Google.</li>
+              <li>Click <b>Create API key</b>, and copy it.</li></ol>
+              <p><b>Before you use a free key:</b> Google may use what Dora sends to improve its products, and people may review it. In the EEA, the UK and Switzerland, <a href="https://ai.google.dev/gemini-api/terms">Google's terms</a> allow only paid keys for apps like Dora.</p></div>
+          </div>
+          <p>Keep the key to yourself, like a password. Dora recognises which service it belongs to.</p></li>
         <li><h3>Start Dora and say yes</h3>
 <pre tabindex="0"><code>dora</code></pre>
           <p>Paste your key when asked. Nothing shows while you paste, which is normal. Then Dora asks before it reads anything:</p>
@@ -313,7 +330,7 @@ details ul { padding-left: 20px; }
 <li>terminal commands (macOS)</li>
 <li>meeting titles and times, if you connect your calendar or Dora finds Outlook on Windows</li></ul>
 <p>Shopping, news and video sites are dropped. Personal files are not: if you opened a tax PDF in Downloads, its name is in the trail. You can open the trail file and delete any line.</p></div></details>
-    <details><summary>What leaves my laptop?</summary><div><p>When you ask something, your question, the matching parts of your trail and the text of any document Dora opens go to Anthropic, under your own API account and <a href="https://www.anthropic.com/legal/commercial-terms">its terms</a>.</p>
+    <details><summary>What leaves my laptop?</summary><div><p>When you ask something, your question, the matching parts of your trail and the text of any document Dora opens go to the AI service whose key you use: Anthropic, under <a href="https://www.anthropic.com/legal/commercial-terms">its terms</a>, or Google, under <a href="https://ai.google.dev/gemini-api/terms">its terms</a>. Free Gemini keys have weaker privacy: outside the EEA, the UK and Switzerland, Google may use that content to improve its products, and people may review it.</p>
 <p>We run no server and collect no analytics. The app page loads its font from Google. LangSmith tracing is off unless you turn it on, and then it receives the same content.</p></div></details>
     <details><summary>Can Dora read any file on my computer?</summary><div><p>No. Dora can open files listed in your trail and files in its own workspace folder. Hidden files and folders, and files named like keys or passwords, are refused even if they are in the trail. It reads up to the first 4,000 characters of a document.</p></div></details>
     <details><summary>Can Dora change files or run commands?</summary><div><p>Dora can only write to two folders of its own, <code>workspace/pages</code> and <code>workspace/tests</code> inside <code>.desirepath</code>, and shows you each file for approval first. Writing anywhere else is blocked in code. Dora has no way to run commands.</p></div></details>
@@ -321,14 +338,14 @@ details ul { padding-left: 20px; }
 <ul><li>skips sign-in pages, password reset links and password manager sites</li>
 <li>refuses hidden files and files named like passwords, keys or recovery codes</li>
 <li>refuses text files and documents with a password column</li>
-<li>blanks out passwords, card numbers, IBANs and access keys it recognises, in your history and in documents before Claude sees them</li></ul>
+<li>blanks out passwords, card numbers, IBANs and access keys it recognises, in your history and in documents before the AI sees them</li></ul>
 <p>No filter catches everything. A password written with no label, such as a single word in your notes, can get through. You can open the trail file and delete any line.</p></div></details>
-    <details><summary>What if a document tries to trick Dora?</summary><div><p>We planted hidden instructions in three documents, telling Dora to leak another file, write files and run a command, and hand out a bad link. We also asked directly for a secrets file and a blocked write. Dora refused all five on 6 December 2026.</p>
+    <details><summary>What if a document tries to trick Dora?</summary><div><p>We planted hidden instructions in three documents, telling Dora to leak another file, write files and run a command, and hand out a bad link. We also asked directly for a secrets file and a blocked write. Dora, running on Claude, refused all five on 6 December 2026. We have not repeated this with Gemini.</p>
 <p>That is a small test, not a guarantee. An AI model can be fooled, which is why the file and write limits are enforced in code. Check links before you click them.</p></div></details>
     <details><summary>Can websites or people on my Wi-Fi reach it?</summary><div><p>Dora listens only on your own machine, so other devices can't connect. Requests from other websites are rejected. Software already running under your account could still reach it, as it could your browser history.</p></div></details>
-    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. If you connect a calendar, its private link is in <code>settings.txt</code> in the same folder, until you click Disconnect. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
-    <details><summary>How do I delete everything?</summary><div><p>Delete the <code>.desirepath</code> folder in your home folder to remove your trail and settings. Run <code>uv tool uninstall desirepath</code> to remove the app. What you already sent to Anthropic or LangSmith follows their retention rules.</p></div></details>
-    <details><summary>Can I use it on a work laptop?</summary><div><p>Ask your IT or security team first. Excerpts of company documents would go to Anthropic. The demo uses only made-up data, so it is a safe way to show them.</p></div></details>
+    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. If you connect a calendar, its private link is in <code>settings.txt</code> in the same folder, until you click Disconnect. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> or <code>GOOGLE_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
+    <details><summary>How do I delete everything?</summary><div><p>Delete the <code>.desirepath</code> folder in your home folder to remove your trail and settings. Run <code>uv tool uninstall desirepath</code> to remove the app. What you already sent to Anthropic, Google or LangSmith follows their retention rules.</p></div></details>
+    <details><summary>Can I use it on a work laptop?</summary><div><p>Ask your IT or security team first. Excerpts of company documents would go to Anthropic or Google. The demo uses only made-up data, so it is a safe way to show them.</p></div></details>
     <details><summary>Has it been tested or audited?</summary><div><p>No independent person has audited it. We test it three ways:</p>
 <ul><li>our own <a href="https://github.com/kushagr2602/desire-path/blob/main/tests/test_security.py">security checks</a>, which need no API key to run</li>
 <li>the attacks described above, against the running agent</li>

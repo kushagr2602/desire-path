@@ -25,15 +25,16 @@ def test_api_key_is_never_stored():
     import tempfile
     from desirepath import app, home
     old = home.SETTINGS, getpass.getpass, os.environ.pop("ANTHROPIC_API_KEY")
+    os.environ.pop("GOOGLE_API_KEY", None), os.environ.pop("GEMINI_API_KEY", None)
     with tempfile.TemporaryDirectory() as d:
         home.SETTINGS = Path(d) / "settings.txt"
         home.SETTINGS.write_text("ANTHROPIC_API_KEY=from-file\nDESIREPATH_PROBE=1\n")
         home.load_settings()
         assert "ANTHROPIC_API_KEY" not in os.environ and os.environ.pop("DESIREPATH_PROBE") == "1"
-        getpass.getpass = lambda *a: "typed-key"
+        getpass.getpass = lambda *a: "sk-ant-typed-key"
         before = {p: p.stat().st_mtime_ns for p in home.ROOT.glob("*")}
         app.ensure_key()
-        assert os.environ["ANTHROPIC_API_KEY"] == "typed-key"
+        assert os.environ["ANTHROPIC_API_KEY"] == "sk-ant-typed-key"
         assert before == {p: p.stat().st_mtime_ns for p in home.ROOT.glob("*")}
     home.SETTINGS, getpass.getpass, os.environ["ANTHROPIC_API_KEY"] = old
 
@@ -50,7 +51,7 @@ def test_nothing_is_collected_without_a_yes():
         app.OWN, app.build_trail = Path(d) / "none.json", lambda: built.append(1)
         for reply, n in ((lambda *a: "n", 0), (closed, 0), (lambda *a: "y", 1)):
             builtins.input = reply
-            app.ensure_trail()
+            app.ensure_trail("Claude")
             assert len(built) == n
     app.OWN, app.build_trail, builtins.input = old
 
@@ -171,6 +172,27 @@ def test_calendar_link_stays_private():
     os.environ.pop("DESIREPATH_ICS_URLS", None)
     if old[2] is not None:
         os.environ["DESIREPATH_ICS_URLS"] = old[2]
+
+
+def test_gemini_key_needs_a_yes():
+    import builtins
+    import getpass
+    from desirepath import app
+    names = ("ANTHROPIC_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY", "DESIREPATH_MODEL")
+    old, ask, say = {n: os.environ.pop(n, None) for n in names}, getpass.getpass, builtins.input
+    for key, reply, want in (("AQ.abc", "y", "Gemini"), ("AIzaabc", "n", None), ("hello", "y", None), ("sk-ant-abc", "n", "Claude")):
+        getpass.getpass, builtins.input = lambda *a: key, lambda *a: reply
+        try:
+            got = app.ensure_key()
+        except SystemExit:
+            got = None
+        assert got == want, (key, got)
+        assert bool(os.getenv("GOOGLE_API_KEY")) == (want == "Gemini")
+        assert want is None or os.environ["DESIREPATH_MODEL"].startswith("google" if want == "Gemini" else "anthropic")
+        for n in names:
+            os.environ.pop(n, None)
+    getpass.getpass, builtins.input = ask, say
+    os.environ.update({n: v for n, v in old.items() if v is not None})
 
 
 if __name__ == "__main__":

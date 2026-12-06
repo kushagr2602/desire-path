@@ -560,7 +560,7 @@ function showCard(r) {
   const w = r.why || { found: [], avoid: [] }, f = w.found[0];
   if (r.interrupt) {
     const target = r.interrupt.map(a => a.args.file_path || a.args.path || a.name).join(", ");
-    setCard("wait", '<span class="file">Waiting for your approval</span><span class="meta">Dora wants to write ' + esc(target) + "</span>\n" +
+    setCard("wait", '<span class="file">Waiting for your approval</span><span class="meta">Dora wants to ' + (r.interrupt.some(a => a.name === "delete") ? "delete " : "write ") + esc(target) + "</span>\n" +
       '      <button type="button" class="ghost push" id="cardBtn">Review</button>');
   } else {
     const more = w.found.length > 1 ? '<span class="meta">+ ' + (w.found.length - 1) + " more</span>" : "";
@@ -639,11 +639,11 @@ function showResult(r) {
   $("cntHunt").textContent = hs ? hs + (hs === 1 ? " search" : " searches") : "";
   if (r.interrupt) {
     openTab("answer");   // blocked on the user's decision, so the card opens itself
-    $("ansSub").textContent = "Waiting for your approval before writing.";
+    $("ansSub").textContent = "Waiting for your approval.";
     box.innerHTML = '<div class="approve">' + r.interrupt.map(a =>
-      "<p><b>Dora wants to write</b> " + esc(a.args.file_path || a.args.path || a.name) + "</p>\n" +
+      "<p><b>Dora wants to " + (a.name === "delete" ? "delete" : "write") + "</b> " + esc(a.args.file_path || a.args.path || a.name) + "</p>\n" +
       "       <pre>" + esc(a.args.content || JSON.stringify(a.args, null, 1)) + "</pre>").join("") +
-      '<div class="row"><button class="primary" id="yes">Approve write</button><button class="ghost" id="no">Reject</button></div></div>' + steps(r);
+      '<div class="row"><button class="primary" id="yes">Approve</button><button class="ghost" id="no">Reject</button></div></div>' + steps(r);
     $("yes").onclick = () => resume(true);
     $("no").onclick = () => resume(false);
     return;
@@ -679,7 +679,7 @@ async function call(url, body) {
     showResult(r);
     remember(body.q, r);
   } catch (e) {
-    const msg = "Dora stopped: " + esc(e.message) + ". Check the terminal where Dora is running.";
+    const msg = "Dora couldn't answer. " + esc(e.message) + ".";
     box.innerHTML = '<span class="err">' + msg + "</span>";
     setCard("fail", '<span class="err">' + msg + '</span><button type="button" class="ghost push" id="retry">Try again</button>');
     $("retry").onclick = () => call(url, body);

@@ -42,7 +42,7 @@ Maya, a validation engineer, plus a fake intranet. Nothing in it is real.
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it brings its own Python) and an
-[Anthropic API key](https://console.anthropic.com/). The same commands are meant for macOS and Windows, but Windows is not tested yet.
+[Claude API key](https://platform.claude.com/settings/keys) or a [Gemini API key](https://aistudio.google.com/apikey). The same commands are meant for macOS and Windows, but Windows is not tested yet.
 For a step-by-step guide, see the [website](https://kushagr2602.github.io/desire-path/#run).
 
 ```bash
@@ -54,7 +54,7 @@ Dora asks for your key, offers to build a trail from your last 7 days, and opens
 questions. Nothing is read from your laptop until you say yes. To look around with made-up data first, run `dora demo`.
 
 The key is never saved, so Dora asks at each start.
-To skip the question, set the `ANTHROPIC_API_KEY` environment variable, for example from your password manager.
+To skip the question, set the `ANTHROPIC_API_KEY` or `GOOGLE_API_KEY` environment variable, for example from your password manager.
 
 | Command | What it does |
 | --- | --- |
@@ -85,14 +85,18 @@ In the demo, the sidebar has all of these, grouped by what they show:
 | *Write a test case for erratum E-07 in the format of our current test plan* | Reads two documents, then asks before writing the file |
 | *Where is the PCIe compliance report?* | "Not in your trail": it never invents a file |
 
-**Cost:** each question is a few Claude calls on your own API key. The default model is set
+**Gemini** is new here and not yet tested with a real key. It has a free tier, but on free keys Google may use what Dora
+sends to improve its products, and people may review it. In the EEA, the UK and Switzerland, Google's
+[terms](https://ai.google.dev/gemini-api/terms) allow only paid keys for apps like this one.
+
+**Cost:** about 1 to 3 cents a question with Claude in our tests, on your own key. The default model is set
 in `agent.py` and can be changed with `DESIREPATH_MODEL` in the [settings](#settings).
 
 ## Real mode: your own trail
 
 Dora builds your trail from your own computer the first time you run `dora`. The trail stays on your
 machine. When you ask something, your question, the matching parts of your trail and the text of any
-document Dora opens go to Anthropic (and to LangSmith, only if you turn tracing on).
+document Dora opens go to Anthropic or Google, whichever key you use (and to LangSmith, only if you turn tracing on).
 
 ```bash
 dora                        # offers to build or refresh your trail, then opens
@@ -113,7 +117,7 @@ What it keeps, and what it doesn't:
   GitHub, Stack Overflow, docs pages…). Web searches are kept only if they led to one of those
   pages. YouTube, news and shopping are dropped. `DESIREPATH_KEEP_ALL=1` keeps everything.
 - **Secrets are filtered.** Common token and password formats in URLs, commands and meeting titles are
-  redacted, and so are passwords, card numbers and IBANs in documents before Claude sees them. Saved browser passwords
+  redacted, and so are passwords, card numbers and IBANs in documents before the AI sees them. Saved browser passwords
   are never opened. Password managers, sign-in pages, hidden files and files named like keys and passwords are skipped.
   Filters miss things: a password written with no label can get through.
 - **Yours to check.** The trail is one readable file. Look it over before you use it or show it to anyone.
@@ -148,7 +152,7 @@ The API keys and other `LANGSMITH_` settings are read only from environment vari
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | asked at start | Claude, for the agent |
+| `ANTHROPIC_API_KEY` or `GOOGLE_API_KEY` | asked at start | Claude or Gemini, for the agent. Claude is used if both are set |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | off | Traces, Studio and evals. Set `LANGSMITH_TRACING=true` to send traces |
 | `LANGSMITH_ENDPOINT` | US region | Set to the EU endpoint for EU LangSmith accounts |
 | `DESIREPATH_MODEL` | see `agent.py` | The model Dora uses |
