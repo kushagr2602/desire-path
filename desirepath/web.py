@@ -12,7 +12,7 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from desirepath import trail
+from desirepath import collect, tools, trail
 from desirepath.agent import build
 from desirepath.cli import last_text
 from desirepath.tools import _evs
@@ -136,7 +136,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if self.path == "/api/trail":
             evs = [{k: v for k, v in e.items() if k != "_t"} for e in _evs()]
-            return self._send(200, {"events": evs, "demo": not os.getenv("DESIREPATH_TRAIL")})
+            return self._send(200, {"events": evs, "demo": not os.getenv("DESIREPATH_TRAIL"),
+                                    "calendar": bool(os.getenv("DESIREPATH_ICS_URLS"))})
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -144,6 +145,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "forbidden"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         t0 = time.time()
+        if self.path == "/api/calendar":
+            return self._calendar(str(body.get("url", "")))
         try:
             if self.path == "/api/ask":
                 thread = str(uuid.uuid4())
@@ -160,6 +163,19 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, story(result, body.get("q", ""), thread, t0))
         except Exception as e:  # show the agent's error in the page instead of a dead spinner
             self._send(500, {"error": f"{type(e).__name__}: {e}"})
+
+    def _calendar(self, url: str):
+        own = os.getenv("DESIREPATH_TRAIL")
+        if not own:
+            return self._send(400, {"error": "The demo has its own made-up calendar."})
+        try:
+            n = collect.connect_calendar(url, own)
+        except ValueError as e:
+            return self._send(400, {"error": str(e)})
+        except Exception as e:   # no details: they could contain the private link
+            return self._send(500, {"error": f"Could not save the calendar ({type(e).__name__})."})
+        tools._EVS = None   # read the trail again, now with the meetings
+        self._send(200, {"meetings": n})
 
 
 def serve(port: int = 8765) -> ThreadingHTTPServer:

@@ -187,6 +187,22 @@ li.found .note { color: var(--found); background: var(--found-soft); }
 }
 @media (max-width: 520px) { .app { padding: 8px; } main { padding: 12px; } .top form { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { #trailLine { transition: none !important; } .bar { animation: none; } }
+/* ---------- calendar */
+.cal { text-align: left; background: var(--violet-soft); border: 0; border-radius: 14px; padding: 11px 12px; }
+.cal b { display: block; color: var(--violet); font-size: 13px; } .cal span { color: var(--muted); font-size: 12px; }
+dialog { width: min(520px, calc(100vw - 32px)); border: 0; border-radius: 20px; padding: 26px 28px; color: var(--ink); box-shadow: 0 20px 60px rgba(26, 29, 46, .25); }
+dialog::backdrop { background: rgba(26, 29, 46, .45); }
+dialog h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.02em; } dialog p { margin: 0 0 12px; }
+dialog ol { margin: 14px 0 18px; padding-left: 22px; } dialog li { margin: 0 0 7px; padding-left: 4px; } dialog a { color: var(--violet); font-weight: 600; }
+.which { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.which button { border: 0; border-radius: 9px; padding: 6px 16px; background: none; font-weight: 600; color: var(--muted); }
+.which button[aria-pressed=true] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+dialog label { display: block; font-weight: 600; margin-bottom: 4px; }
+dialog input { width: 100%; border: 1px solid var(--dot); border-radius: 10px; padding: 10px 12px; }
+dialog input:focus { border-color: var(--violet); outline: 2px solid var(--violet-soft); }
+dialog .calnote { margin: 8px 0 12px; color: var(--muted); font-size: 12px; }
+dialog .row { display: flex; gap: 8px; } #calOff { margin-left: auto; }
+#calMsg:empty { display: none; } #calMsg { font-weight: 600; } #calMsg.good { color: #0B7A54; } #calMsg.bad { color: #B83A16; }
 </style>
 </head>
 <body>
@@ -195,6 +211,7 @@ li.found .note { color: var(--found); background: var(--found-soft); }
     <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 23 C 9 21, 5 14, 12 12 S 21 6, 23 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="23" cy="3" r="3" fill="#B7F0D8"/></svg></span>Dora</div>
     <div class="profile"><span class="avatar" id="avatar">M</span><div><b id="who">Maya Lindqvist</b><span id="role">Validation engineer, Halvard</span></div></div>
     <nav id="nav"></nav>
+    <button type="button" class="cal" id="calOpen" hidden><b id="calTitle">Connect your calendar</b><span id="calSub">Then ask about files from your meetings</span></button>
     <div class="foot">Dora reads the trail you left: searches, files, commands, meetings. Nothing else.
       <details class="about"><summary>About this data</summary><div id="about"></div></details></div>
   </aside>
@@ -249,6 +266,37 @@ li.found .note { color: var(--found); background: var(--found-soft); }
     </section>
   </main>
 </div>
+
+<dialog id="cal" aria-labelledby="calHead">
+  <h2 id="calHead">Connect your calendar</h2>
+  <p>You copy one link from your calendar and paste it here. Dora can read your meetings, not change them.</p>
+  <div class="which" id="calWhich" role="group" aria-label="Your calendar">
+    <button type="button" data-cal="google" aria-pressed="true">Google</button><button type="button" data-cal="outlook" aria-pressed="false">Outlook</button><button type="button" data-cal="apple" aria-pressed="false">Apple</button>
+  </div>
+  <ol data-steps="google">
+    <li><a href="https://calendar.google.com/calendar/r/settings" target="_blank" rel="noopener">Open Google Calendar settings</a> on this computer.</li>
+    <li>On the left, under “Settings for my calendars”, click your name.</li>
+    <li>Scroll down to “Integrate calendar”.</li>
+    <li>Next to “Secret address in iCal format”, click the copy button.</li>
+  </ol>
+  <ol data-steps="outlook" hidden>
+    <li>Open Outlook's shared calendar settings: <a href="https://outlook.live.com/calendar/0/options/calendar/SharedCalendars" target="_blank" rel="noopener">personal account</a> or <a href="https://outlook.office.com/calendar/options/calendar/SharedCalendars" target="_blank" rel="noopener">work account</a>.</li>
+    <li>Under “Publish a calendar”, choose your calendar and “Can view all details”.</li>
+    <li>Click “Publish”, then copy the ICS link.</li>
+  </ol>
+  <ol data-steps="apple" hidden>
+    <li>Open <a href="https://www.icloud.com/calendar" target="_blank" rel="noopener">iCloud Calendar</a>.</li>
+    <li>Click the share button next to your calendar's name.</li>
+    <li>Turn on “Public Calendar” and copy the link.</li>
+  </ol>
+  <form id="calForm">
+    <label for="calUrl">Paste the link here</label>
+    <input id="calUrl" type="text" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" required>
+    <p class="calnote">Anyone who has this link can see your calendar, so don't share it. Dora keeps it in a file on this laptop. Can't find the link on a work account? Your company may have turned it off.</p>
+    <p id="calMsg" role="status"></p>
+    <div class="row"><button type="submit" class="primary" id="calGo">Connect</button><button type="button" class="ghost" id="calClose">Close</button><button type="button" class="ghost" id="calOff" hidden>Disconnect</button></div>
+  </form>
+</dialog>
 
 <script>
 // What each group proves. Plain search can't do the "Remembers" or "Catches mistakes" ones.
@@ -673,12 +721,48 @@ fetch("/api/trail").then(r => r.json()).then(d => {
     renderNav(OWN_GROUPS);  // the demo questions are about Maya's fictional week, not this laptop
     LOADING = ["Reading your trail…", "Checking which file ended the search…", "Following the footprints…"];
     $("legendTrail").textContent = "your trail";
+    $("calOpen").hidden = false; showCalendar(d.calendar);
   }
   drawMap();
   setStats(EVENTS, null, "");
   showAbout(d.demo);
   if (new URLSearchParams(location.search).has("autoplay")) autoplay();
 });
+
+// ---- calendar: paste a private link, and the meetings join the trail at once
+function showCalendar(on) {
+  $("calTitle").textContent = on ? "Calendar connected" : "Connect your calendar";
+  $("calSub").textContent = on ? "Add another or disconnect" : "Then ask about files from your meetings";
+  $("calOff").hidden = !on;
+}
+async function sendCalendar(url) {
+  const msg = $("calMsg"), say = (kind, text) => { msg.className = kind; msg.textContent = text; };
+  $("calGo").disabled = $("calOff").disabled = true;
+  say("", url ? "Reading your calendar… A big one can take a minute." : "Disconnecting…");
+  try {
+    const res = await fetch("/api/calendar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+    const r = await res.json();
+    if (r.error) throw new Error(r.error);
+    $("calUrl").value = "";
+    showCalendar(!!url);
+    say("good", !url ? "Disconnected. Your meetings are out of the trail."
+      : r.meetings ? "Connected. Dora found " + r.meetings + (r.meetings === 1 ? " meeting." : " meetings.") + " Try asking which file you had open in one of them."
+      : "Connected, but there are no meetings in your trail's dates. If that looks wrong, try another calendar.");
+    const d = await (await fetch("/api/trail")).json();
+    EVENTS = d.events; current = null;
+    drawMap(); setStats(EVENTS, null, "");
+  } catch (e) { say("bad", e.message); }
+  finally { $("calGo").disabled = $("calOff").disabled = false; }
+}
+$("calOpen").onclick = () => { $("calMsg").textContent = ""; $("cal").showModal(); };
+$("calClose").onclick = () => $("cal").close();
+$("calOff").onclick = () => sendCalendar("");
+$("calForm").onsubmit = e => { e.preventDefault(); sendCalendar($("calUrl").value.trim()); };
+$("calWhich").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("calWhich").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("[data-steps]").forEach(o => o.hidden = o.dataset.steps !== b.dataset.cal);
+};
 
 // Backup video: open /?autoplay and screen-record. Types each demo question, approves writes, shows the answer.
 async function autoplay() {

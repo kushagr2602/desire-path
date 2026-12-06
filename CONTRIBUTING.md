@@ -6,7 +6,7 @@ is plenty left to build. Open an issue to share an idea or report a bug, or send
 Good places to start:
 
 - **More signals:** Linux file history, terminal history on Windows (PowerShell), more browsers
-- **Calendar:** an easier macOS Calendar setup, without `icalBuddy`
+- **Calendar:** meetings that repeat monthly, and reading macOS Calendar without a link
 - **Ranking:** smarter matching in `trail.py`, for example across languages
 - **The demo page:** accessibility, a phone layout, new views of the trail
 - **Evals:** more real-world questions in `tests/evals.py`
@@ -17,12 +17,13 @@ To work on the code:
 git clone https://github.com/kushagr2602/desire-path && cd desire-path
 uv venv && uv pip install -e .
 uv run --no-project python tests/test_security.py      # security rules, no keys
+uv run --no-project python tests/test_calendar.py      # meeting times, no keys
 uv run --no-project python tests/evals.py --offline    # ranking, no keys
 ```
 
 A checkout keeps its trails in the project folder. For development, copy `.env.example` to `.env`, add your key,
 and start Dora with `uv run --no-project --env-file .env dora`.
-Run both checks before a pull request. `tests/evals.py` without `--offline` runs 14 questions in
+Run all three checks before a pull request. `tests/evals.py` without `--offline` runs 14 questions in
 [LangSmith](https://smith.langchain.com/) with an AI grader. For LangSmith Studio, `uv pip install "langgraph-cli[inmem]"`
 and run `langgraph dev`. Opening the page with `/?autoplay` plays the demo questions for screen recordings.
 

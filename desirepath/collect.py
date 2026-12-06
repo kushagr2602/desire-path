@@ -19,6 +19,7 @@ import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from desirepath import collectors
 from desirepath.home import ROOT, SETTINGS, load_settings
@@ -147,28 +148,75 @@ def parse_ics(path: str, days: int) -> list[dict]:
     return parse_ics_text(Path(path).expanduser().read_text(encoding="utf-8", errors="replace"), days)
 
 
-def fetch_ics(url: str, days: int) -> list[dict]:
-    """A calendar's private iCal feed: Google Calendar ("Secret address in iCal format"),
-    Outlook.com / Microsoft 365 ("Publish a calendar" -> ICS link), iCloud (public calendar link),
-    or any CalDAV server that publishes .ics. Read-only, no OAuth app needed.
-    The URL is a secret: it is never printed or written to the trail."""
+def read_feed(url: str) -> str:
+    """The text of a private iCal feed. Errors are written for the person who pasted the link and never
+    contain it: the link is a secret."""
+    import urllib.error
     import urllib.request
 
     url = re.sub(r"^webcal://", "https://", url.strip(), flags=re.I)
-    host = urlparse(url).hostname or "calendar"
-    if urlparse(url).scheme != "https":
-        print(f"  calendar {host}: skipped (only https feeds)")
-        return []
+    if urlparse(url).scheme != "https" or not urlparse(url).hostname:
+        raise ValueError("That is not a calendar link. It should start with https:// or webcal://")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "desirepath-collect"})
         with urllib.request.urlopen(req, timeout=30) as r:
             text = r.read(20_000_000).decode("utf-8", errors="replace")
-    except Exception as e:  # never echo the URL, it contains the private token
-        print(f"  calendar {host}: skipped ({type(e).__name__})")
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"The calendar refused this link (error {e.code}). Copy it again, and check that you "
+                         "took the secret or ICS link.") from None
+    except Exception:
+        raise ValueError("Could not reach the calendar. Check your internet connection and the link.") from None
+    if "BEGIN:VCALENDAR" not in text[:2000]:
+        raise ValueError("That link opens a web page, not a calendar. Copy the secret or ICS link instead.")
+    return text
+
+
+def fetch_ics(url: str, days: int) -> list[dict]:
+    """A calendar's private iCal feed: Google Calendar ("Secret address in iCal format"),
+    Outlook.com / Microsoft 365 ("Publish a calendar" -> ICS link), iCloud (public calendar link),
+    or any CalDAV server that publishes .ics. Read-only, no OAuth app needed."""
+    try:
+        events = parse_ics_text(read_feed(url), days)
+    except ValueError as e:
+        print(f"  calendar: skipped. {e}")
         return []
-    events = parse_ics_text(text, days)
-    print(f"  calendar {host}: {len(events)} meetings")
+    print(f"  calendar {urlparse(url.strip()).hostname}: {len(events)} meetings")
     return events
+
+
+def save_private(path: Path, text: str) -> None:
+    """Only this account can read it (no effect on Windows). Replaced in one step, so a crash can't empty it."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.unlink(missing_ok=True)
+    tmp.touch(mode=0o600)
+    tmp.write_text(text, encoding="utf-8")  # Windows defaults to cp1252 and crashes on emoji / CJK titles
+    tmp.replace(path)
+
+
+def connect_calendar(url: str, trail_file: str) -> int:
+    """Add a feed (or, with an empty url, remove all of them), remember it, and put its meetings in the trail
+    right away. Returns the number of meetings in the trail."""
+    url = url.strip().replace(",", "%2C")
+    if re.search(r"[\s'\"]", url):
+        raise ValueError("That is not a calendar link. It should be one line with no spaces.")
+    path = Path(trail_file)
+    events = json.loads(path.read_text(encoding="utf-8"))
+    first = min((datetime.fromisoformat(e["ts"]) for e in events), default=datetime.now())
+    days = max(7, (datetime.now() - first).days + 1)
+    old = [u.strip() for u in ics_urls([])]
+    urls = list(dict.fromkeys(old + [url])) if url else []
+    meetings = [m for u in urls for m in parse_ics_text(read_feed(u), days)]
+    for m in meetings:
+        m["text"] = redact_text(m["text"])
+    events = [e for e in events if e["kind"] != "meeting"] + meetings
+    save_private(path, json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False))
+    lines = SETTINGS.read_text(encoding="utf-8").splitlines() if SETTINGS.exists() else []
+    lines = [x for x in lines if not x.strip().startswith("DESIREPATH_ICS_URLS")]
+    if urls:
+        lines.append(f"DESIREPATH_ICS_URLS='{','.join(urls)}'")
+    save_private(SETTINGS, "\n".join(lines) + "\n")
+    os.environ["DESIREPATH_ICS_URLS"] = ",".join(urls)
+    return len(meetings)
 
 
 def ics_urls(cli: list[str]) -> list[str]:
@@ -178,27 +226,47 @@ def ics_urls(cli: list[str]) -> list[str]:
     return cli + env
 
 
+def zone_of(key: str) -> ZoneInfo | None:
+    """DTSTART;TZID=America/Los_Angeles -> that zone. None (this laptop's time) if there is none or it is unknown."""
+    m = re.search(r'TZID="?([^";:]+)', key)
+    try:
+        return ZoneInfo(m.group(1)) if m else None
+    except (ValueError, OSError, ZoneInfoNotFoundError):
+        return None
+
+
 def parse_ics_text(raw: str, days: int) -> list[dict]:
     raw = re.sub(r"\r?\n[ \t]", "", raw)  # unfold lines
-    since, until = datetime.now() - timedelta(days=days), datetime.now() + timedelta(days=1)
-    events, seen = [], set()
+    now = datetime.now().astimezone()
+    here = lambda dt, zone: dt.replace(tzinfo=zone).astimezone().replace(tzinfo=None) if zone else dt
+    found, replaced, events, seen = [], set(), [], set()
     for block in raw.split("BEGIN:VEVENT")[1:]:
-        block = block.split("END:VEVENT")[0]
-        f, exdates = {}, set()
-        for line in block.splitlines():
+        f, keys = {}, {}
+        exdates: list[str] = []
+        for line in block.split("END:VEVENT")[0].splitlines():
             k, _, v = line.partition(":")
-            if k.split(";")[0] == "EXDATE":
-                exdates |= {to_dt(x) for x in v.split(",")}
-            f[k.split(";")[0]] = v.strip()
-        if f.get("STATUS", "").upper() == "CANCELLED":
-            continue
-        start, end = to_dt(f.get("DTSTART", "")), to_dt(f.get("DTEND", ""))
+            name = k.split(";")[0]
+            if name == "EXDATE":
+                exdates += v.split(",")
+            f[name], keys[name] = v.strip(), k
+        zone = zone_of(keys.get("DTSTART", ""))
+        if "RECURRENCE-ID" in f:  # one meeting of a series was moved or cancelled: drop it at its old time
+            z = zone_of(keys["RECURRENCE-ID"])
+            if was := to_dt(f["RECURRENCE-ID"], z):
+                replaced.add((f.get("UID"), here(was, z)))
+        if f.get("STATUS", "").upper() != "CANCELLED":
+            found.append((f, keys, zone, {to_dt(x, zone) for x in exdates}))
+    for f, keys, zone, exdates in found:
+        start, end = to_dt(f.get("DTSTART", ""), zone), to_dt(f.get("DTEND", ""), zone_of(keys.get("DTEND", "")))
         if not start:
             continue
-        length = (end - start) if end else timedelta(minutes=30)
+        begin = here(start, zone)
+        length = here(end, zone_of(keys["DTEND"])) - begin if end else timedelta(minutes=30)
         title = f.get("SUMMARY", "").replace("\\,", ",").replace("\\n", " ")
-        for s in occurrences(start, f.get("RRULE", ""), since, until):
-            if s in exdates or (s, title) in seen:
+        wall = now.astimezone(zone).replace(tzinfo=None)   # repeats follow the clock where the meeting was set up
+        for x in occurrences(start, f.get("RRULE", ""), wall - timedelta(days=days), wall + timedelta(days=1), zone):
+            s = here(x, zone)
+            if x in exdates or (s, title) in seen or ("RECURRENCE-ID" not in f and (f.get("UID"), s) in replaced):
                 continue
             seen.add((s, title))
             events.append({"ts": local(s), "end": local(s + length),
@@ -206,7 +274,8 @@ def parse_ics_text(raw: str, days: int) -> list[dict]:
     return events
 
 
-def occurrences(start: datetime, rrule: str, since: datetime, until: datetime) -> list[datetime]:
+def occurrences(start: datetime, rrule: str, since: datetime, until: datetime,
+                zone: ZoneInfo | None = None) -> list[datetime]:
     """Start times inside [since, until]. Expands the common repeats (DAILY / WEEKLY with
     INTERVAL, BYDAY, UNTIL, COUNT) so a weekly sync set up months ago still shows up."""
     if not rrule:
@@ -216,7 +285,7 @@ def occurrences(start: datetime, rrule: str, since: datetime, until: datetime) -
     if freq not in ("DAILY", "WEEKLY"):
         return [start] if since <= start <= until else []
     step = max(1, int(r.get("INTERVAL", "1") or 1))
-    end = min(until, to_dt(r["UNTIL"]) or until) if "UNTIL" in r else until
+    end = min(until, to_dt(r["UNTIL"], zone) or until) if "UNTIL" in r else until
     count = int(r["COUNT"]) if r.get("COUNT", "").isdigit() else None
     wd = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
     bydays = {wd.index(d[-2:]) for d in r.get("BYDAY", "").split(",") if d[-2:] in wd} or {start.weekday()}
@@ -236,12 +305,13 @@ def occurrences(start: datetime, rrule: str, since: datetime, until: datetime) -
     return out
 
 
-def to_dt(v: str) -> datetime | None:
+def to_dt(v: str, zone: ZoneInfo | None = None) -> datetime | None:
+    """Clock time in `zone`, or on this laptop if there is none."""
     m = re.match(r"(\d{8})T(\d{6})(Z?)", v)
     if not m:
         return None  # all-day events are skipped
     dt = datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")
-    return dt.replace(tzinfo=timezone.utc).astimezone().replace(tzinfo=None) if m.group(3) else dt
+    return dt.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None) if m.group(3) else dt
 
 
 def windows_calendar(days: int) -> list[dict]:
@@ -343,8 +413,7 @@ def main() -> None:
         files = []
     if mode == "feed":
         if not (urls or a.ics):
-            print(f"  calendar: no feed configured. Set DESIREPATH_ICS_URLS in {SETTINGS} "
-                  "(Google Calendar > Settings > Integrate calendar > Secret address in iCal format)")
+            print("  calendar: not connected. Open Dora and choose Connect your calendar.")
         for ics in a.ics:
             cal += parse_ics(ics, a.days)
         for url in urls:
@@ -363,10 +432,7 @@ def main() -> None:
     if not events:
         raise SystemExit("Found nothing to collect, so no trail was written. Try more days: dora collect --days 30")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).touch(mode=0o600)
-    Path(a.out).chmod(0o600)  # other accounts on this machine can't read it (no effect on Windows)
-    Path(a.out).write_text(json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False),
-                        encoding="utf-8")  # Windows defaults to cp1252 and crashes on emoji / CJK titles
+    save_private(Path(a.out), json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False))
     print(f"{system}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     for r in reports:
         print(f"  {r.name}: {r.events} events" + (f"  ({r.error})" if r.error else ""))

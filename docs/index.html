@@ -254,7 +254,7 @@ details ul { padding-left: 20px; }
         <div><dt>“Find the last invoice I opened for Studio Nord”</dt><dd>When a client asks about it and you are mid-call.</dd></div>
         <div><dt>“What was I working on Thursday?”</dt><dd>For timesheets, stand-ups and Monday mornings.</dd></div>
         <div><dt>“What do I keep looking for?”</dt><dd>Dora can write you a short page with the right file, so you stop searching.</dd></div>
-        <div><dt>“Which file did I have open in the call with Priya?”</dt><dd>Works once Dora can see your <a href="https://github.com/kushagr2602/desire-path#real-mode-your-own-trail">calendar</a>.</dd></div>
+        <div><dt>“Which file did I have open in the call with Priya?”</dt><dd>Works once you <a href="#calendar">connect your calendar</a>.</dd></div>
       </dl>
     </div>
     <div id="how">
@@ -290,11 +290,13 @@ details ul { padding-left: 20px; }
           <p>Paste your key when asked. Nothing shows while you paste, which is normal. Then Dora asks before it reads anything:</p>
           <p class="say">Build your trail now? [Y/n]</p>
           <p>Press Return for yes. <span class="mac">If your Mac asks whether Terminal may open your folders, allow it so Dora can see which files you used. </span>Dora opens in your browser with your last 7 days, ready for your first question.</p></li>
+        <li id="calendar"><h3>Connect your calendar, if you like</h3>
+          <p>In Dora, click <b>Connect your calendar</b>. It shows you where to find one link in Google, Outlook or Apple Calendar. Paste it, and you can ask about files from your meetings.</p></li>
       </ol>
       <div class="help">
         <details><summary>I want to look around before using my own files</summary><div><p>Run <code>dora demo</code>. It opens a made-up week of an engineer called Maya and reads no files or history from your laptop.</p></div></details>
         <details><summary>The terminal says “command not found”</summary><div><p>Open a new terminal window and try again. If <code>uv</code> works but <code>dora</code> doesn't, run <code>uv tool update-shell</code> and open another new window.</p></div></details>
-        <details><summary>My trail is empty or misses things</summary><div><p>Go back further with <code>dora collect --days 30</code>. For Safari history on a Mac, allow your terminal in System Settings, Privacy &amp; Security, Full Disk Access. Meetings need a <a href="https://github.com/kushagr2602/desire-path#real-mode-your-own-trail">calendar link</a>.</p></div></details>
+        <details><summary>My trail is empty or misses things</summary><div><p>Go back further with <code>dora collect --days 30</code>. For Safari history on a Mac, allow your terminal in System Settings, Privacy &amp; Security, Full Disk Access. Meetings need your <a href="#calendar">calendar</a>.</p></div></details>
         <details><summary>How do I stop, reopen or update it?</summary><div><p>Press Control and C in the terminal to stop. Run <code>dora</code> to open it again. It asks for your key each time, because it never saves it, and offers to refresh a trail that is more than a day old. To update, run the install line again with <code>--reinstall</code> at the end.</p></div></details>
       </div>
     </div>
@@ -308,7 +310,8 @@ details ul { padding-left: 20px; }
     <details><summary>What does Dora collect?</summary><div><p>Nothing until you say yes at the first start. Then it takes a snapshot of your last 7 days:</p>
 <ul><li>work and docs pages from your browser history, and the searches that led to them</li>
 <li>names and locations of files you opened in Documents, Desktop, Downloads and synced cloud folders</li>
-<li>terminal commands (macOS) and meeting titles</li></ul>
+<li>terminal commands (macOS)</li>
+<li>meeting titles and times, if you connect your calendar or Dora finds Outlook on Windows</li></ul>
 <p>Shopping, news and video sites are dropped. Personal files are not: if you opened a tax PDF in Downloads, its name is in the trail. You can open the trail file and delete any line.</p></div></details>
     <details><summary>What leaves my laptop?</summary><div><p>When you ask something, your question, the matching parts of your trail and the text of any document Dora opens go to Anthropic, under your own API account and <a href="https://www.anthropic.com/legal/commercial-terms">its terms</a>.</p>
 <p>We run no server and collect no analytics. The app page loads its font from Google. LangSmith tracing is off unless you turn it on, and then it receives the same content.</p></div></details>
@@ -323,7 +326,7 @@ details ul { padding-left: 20px; }
     <details><summary>What if a document tries to trick Dora?</summary><div><p>We planted hidden instructions in three documents, telling Dora to leak another file, write files and run a command, and hand out a bad link. We also asked directly for a secrets file and a blocked write. Dora refused all five on 6 December 2026.</p>
 <p>That is a small test, not a guarantee. An AI model can be fooled, which is why the file and write limits are enforced in code. Check links before you click them.</p></div></details>
     <details><summary>Can websites or people on my Wi-Fi reach it?</summary><div><p>Dora listens only on your own machine, so other devices can't connect. Requests from other websites are rejected. Software already running under your account could still reach it, as it could your browser history.</p></div></details>
-    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
+    <details><summary>Where is the trail stored, and is it encrypted?</summary><div><p>It is a plain file, <code>data/trail.real.json</code>, in the <code>.desirepath</code> folder in your home folder. Dora does not encrypt it. If you connect a calendar, its private link is in <code>settings.txt</code> in the same folder, until you click Disconnect. Your API key is never saved: Dora asks for it at each start, or reads it from the <code>ANTHROPIC_API_KEY</code> environment variable if you set one. On macOS only your user account can open the folder. Turn on FileVault or BitLocker to protect it if the laptop is lost.</p></div></details>
     <details><summary>How do I delete everything?</summary><div><p>Delete the <code>.desirepath</code> folder in your home folder to remove your trail and settings. Run <code>uv tool uninstall desirepath</code> to remove the app. What you already sent to Anthropic or LangSmith follows their retention rules.</p></div></details>
     <details><summary>Can I use it on a work laptop?</summary><div><p>Ask your IT or security team first. Excerpts of company documents would go to Anthropic. The demo uses only made-up data, so it is a safe way to show them.</p></div></details>
     <details><summary>Has it been tested or audited?</summary><div><p>No independent person has audited it. We test it three ways:</p>
@@ -332,7 +335,7 @@ details ul { padding-left: 20px; }
 <li><a href="https://github.com/NVIDIA/SkillSpector">SkillSpector</a>, NVIDIA's open-source scanner for agent code</li></ul>
 <p>On 6 December 2026, SkillSpector's quick scan of the installed app, without its AI review, rated it 15 out of 100 for risk and “safe”. Lower is better. Its three remaining findings are fixed commands that find files, read the calendar and read Word files on a Mac. It scans Dora's own code, not the packages Dora installs.</p>
 <p>An earlier version scored 52. We stopped saving the API key, blocked hidden files, and rewrote page code the scanner could not read in full. A scan is not a guarantee, so run it yourself.</p></div></details>
-    <details><summary>Are the packages it installs safe?</summary><div><p>Each one is locked to the exact version we tested, so a bad new release isn't picked up automatically. On 6 December 2026 none of the 61 had a known vulnerability in the <a href="https://osv.dev">OSV database</a>. New ones can be found later, so update now and then.</p></div></details>
+    <details><summary>Are the packages it installs safe?</summary><div><p>Each one is locked to the exact version we tested, so a bad new release isn't picked up automatically. On 6 December 2026 none of the 62 had a known vulnerability in the <a href="https://osv.dev">OSV database</a>. New ones can be found later, so update now and then.</p></div></details>
     <details><summary>I found a security problem. What now?</summary><div><p><a href="https://github.com/kushagr2602/desire-path/issues">Open an issue</a> saying you found one, without the details, and we'll arrange a private way to share them.</p></div></details>
   </div>
 </section>

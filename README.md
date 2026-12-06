@@ -104,7 +104,7 @@ dora collect --days 14      # go back further
 | Browser history | Chrome, Edge, Arc, Brave, Safari, Firefox | Chrome, Edge |
 | Files you opened | Spotlight (Documents, Desktop, Downloads, OneDrive/SharePoint sync folders) | Office recent files (including SharePoint links) and Recent Items |
 | Calendar | `.ics` export, or macOS Calendar via `brew install ical-buddy` | Outlook desktop, or `.ics` export |
-| Calendar, any OS | Google Calendar, Outlook.com or iCloud through a private iCal link in `DESIREPATH_ICS_URLS` | same |
+| Calendar, any OS | Google Calendar, Outlook.com or iCloud through a private link: click **Connect your calendar** in Dora | same |
 | Terminal | zsh, bash, fish history | not yet |
 
 What it keeps, and what it doesn't:
@@ -131,7 +131,7 @@ open on macOS. Set `DESIREPATH_HOME` to use another folder.
 
 | Path | What's in it |
 | --- | --- |
-| `settings.txt` | Your settings, if you make one. No API keys |
+| `settings.txt` | Your settings and calendar link, if you have any. No API keys |
 | `data/trail.json` | The demo trail (Maya's week), rebuilt when it gets old |
 | `data/trail.real.json` | Your own trail. Restart Dora after refreshing it |
 | `workspace/intranet/` | The demo world's fake documents |
@@ -155,7 +155,7 @@ The API keys and other `LANGSMITH_` settings are read only from environment vari
 | `DESIREPATH_JUDGE_MODEL` | same as above | The model that grades answers in `evals.py` |
 | `DESIREPATH_TRAIL` | your trail, else the demo | Path to another trail |
 | `DESIREPATH_CALENDAR` | `auto` | `feed` (iCal links), `local` (Outlook / macOS Calendar) or `none` |
-| `DESIREPATH_ICS_URLS` | empty | Private iCal links, comma separated. Treat them like passwords |
+| `DESIREPATH_ICS_URLS` | empty | Private iCal links, comma separated. **Connect your calendar** fills this in. Treat them like passwords |
 | `DESIREPATH_KEEP_ALL` | off | Keep personal browsing too |
 
 ## Project layout
