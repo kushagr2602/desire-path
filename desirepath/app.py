@@ -4,6 +4,7 @@
     dora demo       open the demo: Maya's made-up week
     dora collect    rebuild your trail with options (dora collect --help)
     dora chat       chat in the terminal
+    dora connect    use Dora inside Claude, ChatGPT or another AI app, with no API key
 """
 import argparse
 import getpass
@@ -116,8 +117,18 @@ def main() -> None:
         sys.argv[:2] = ["dora collect"]
         collect.main()
         return print("To open Dora on it: dora")
+    if sys.argv[1:] in (["connect"], ["mcp"]):   # the AI app brings its own AI, so no key
+        from desirepath import connect
+        load_settings()
+        if sys.argv[1] == "mcp":
+            os.environ["DESIREPATH_TRAIL"] = os.getenv("DESIREPATH_TRAIL") or str(OWN)
+            return connect.server().run()
+        ensure_trail("the AI app you connect")
+        if not OWN.exists():
+            sys.exit("Dora needs a trail to search. Run dora connect again when you want to build one.")
+        return connect.main(yes)
     ap = argparse.ArgumentParser(prog="dora", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", choices=["demo", "collect", "chat"])
+    ap.add_argument("command", nargs="?", choices=["demo", "collect", "chat", "connect"])
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
     a = ap.parse_args()

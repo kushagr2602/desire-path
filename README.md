@@ -41,8 +41,8 @@ Maya, a validation engineer, plus a fake intranet. Nothing in it is real.
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it brings its own Python) and an
-[Claude API key](https://platform.claude.com/settings/keys) or a [Gemini API key](https://aistudio.google.com/apikey). The same commands are meant for macOS and Windows, but Windows is not tested yet.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it brings its own Python) and either an AI app
+that supports MCP, such as the Claude or ChatGPT desktop app, or a [Claude API key](https://platform.claude.com/settings/keys) or a [Gemini API key](https://aistudio.google.com/apikey). The same commands are meant for macOS and Windows, but Windows is not tested yet.
 For a step-by-step guide, see the [website](https://kushagr2602.github.io/desire-path/#run).
 
 ```bash
@@ -61,12 +61,19 @@ To skip the question, set the `ANTHROPIC_API_KEY` or `GOOGLE_API_KEY` environmen
 | `dora` | Opens Dora on your own trail. The first start offers to build it, later ones to refresh it after a day |
 | `dora demo` | Opens the demo |
 | `dora collect` | Rebuilds your trail with options, such as `--days 14` or a calendar file |
+| `dora connect` | Sets up Dora inside an AI app you already have |
 | `dora chat` | Chat in the terminal, approve writes with y/n |
 
 If your terminal can't find `dora`, run `uv tool update-shell` and open a new terminal.
 
 To update, run the install command again with `--reinstall`. To remove Dora, run
 `uv tool uninstall desirepath` and delete the `.desirepath` folder in your home folder.
+
+### Use it inside your AI app, with no API key
+
+`dora connect` builds your trail if you say yes, then shows how to add Dora to the Claude desktop app, the ChatGPT desktop
+app or any other app that supports [MCP](https://modelcontextprotocol.io). The app starts `dora mcp`, which can search your
+trail and read files in it, and can't write. What it finds goes to the company behind that app.
 
 ### Questions to try
 

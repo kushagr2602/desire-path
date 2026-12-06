@@ -1,6 +1,7 @@
 deepagents>=0.7.42
 langchain-anthropic>=1.0
 langsmith
+mcp
 python-dotenv
 pypdf
 pywin32; sys_platform == "win32"
