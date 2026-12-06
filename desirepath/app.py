@@ -8,6 +8,7 @@
 import argparse
 import getpass
 import os
+import socket
 import sys
 import webbrowser
 from datetime import datetime, timedelta
@@ -67,6 +68,11 @@ def ensure_demo() -> None:
         seed.main()
 
 
+def port_in_use(port: int) -> None:
+    sys.exit(f"Port {port} is in use. Dora may already be running: http://127.0.0.1:{port}\n"
+             f"To restart it, press Ctrl+C in its terminal first. To use another port: dora --port {port + 1}")
+
+
 def main() -> None:
     if sys.argv[1:2] == ["collect"]:
         from desirepath import collect
@@ -78,6 +84,10 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
     a = ap.parse_args()
+    if a.command != "chat":   # before any question, so no one answers them for nothing
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", a.port)) == 0:
+                port_in_use(a.port)
     load_settings()
     if a.command == "demo":
         os.environ["DESIREPATH_TRAIL"] = ""
@@ -98,8 +108,7 @@ def main() -> None:
     try:
         server = web.serve(a.port)
     except OSError:
-        sys.exit(f"Port {a.port} is in use. Dora may already be running: http://127.0.0.1:{a.port}\n"
-                 f"To use another port: dora --port {a.port + 1}")
+        port_in_use(a.port)
     url = f"http://127.0.0.1:{a.port}"
     print(f"Dora is at {url}  (Ctrl+C to stop)")
     if not a.no_browser:
