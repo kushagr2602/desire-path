@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from desirepath.home import ROOT
+from desirepath.redact import redact_document
 
 INTRANET = ROOT / "workspace" / "intranet"
 WINDOW = timedelta(minutes=20)
@@ -53,7 +54,8 @@ TEXT_EXT = {".txt", ".md", ".csv", ".json", ".py", ".yaml", ".yml", ".log", ".ts
 # every hidden file, anything in a hidden folder, and names that sound like keys or passwords
 SECRET_FILE = re.compile(
     r"(?i)(^|[\\/])(\.[^\\/]+|id_(rsa|dsa|ecdsa|ed25519)[^\\/]*"
-    r"|[^\\/]*(credential|secret|password|passwd|token|apikey|api_key)[^\\/]*"
+    r"|[^\\/]*(credential|secret|password|passwd|passwort|kennwort|zugangsdaten|passphrase|recovery[ _-]?(code|key|phrase)"
+    r"|backup[ _-]?codes?|seed[ _-]?phrase|token|apikey|api_key)[^\\/]*"
     r"|[^\\/]*\.(pem|key|p12|pfx|kdbx|keystore|jks|ovpn))$")
 HIDDEN_FOLDER = re.compile(r"(^|[\\/])\.[^\\/.][^\\/]*[\\/]")
 
@@ -75,7 +77,7 @@ def snippet(path: str | None, n: int = 240) -> str:
     lp = Path(path)
     if lp.is_absolute() and lp.suffix.lower() in TEXT_EXT and lp.is_file():
         try:
-            return lp.read_text(encoding="utf-8", errors="replace")[:n].strip()
+            return redact_document(lp.read_text(encoding="utf-8", errors="replace")[:4000])[:n].strip()
         except OSError:
             return ""
     return ""
@@ -375,7 +377,7 @@ def open_document(evs: list[dict], path: str) -> str:
     if demo.is_relative_to(INTRANET.resolve()) and demo.exists():
         return demo.read_text(encoding="utf-8")[:4000]
     if Path(path).is_file():
-        return extract_text(path)
+        return redact_document(extract_text(path))
     return f"Can't open this one from here (web page or cloud-only file). Link: {path}"
 
 

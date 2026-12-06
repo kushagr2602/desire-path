@@ -222,7 +222,7 @@ li.found .note { color: var(--found); background: var(--found-soft); }
     <details class="canvas" id="mapBox" open>
       <summary class="chead"><h2 id="mapTitle"><span class="chev" aria-hidden="true"></span><span id="mapName">Maya's week</span> <span class="pill" id="mapPill">all activity</span>
           <button type="button" class="pill" id="mapReset" hidden title="Show the whole week again">show whole week ×</button></h2>
-        <span class="legend"><span><i style="background:var(--violet)"></i>her trail</span><span><i style="background:var(--wrong)"></i>wrong turn</span><span><i style="background:var(--found)"></i>the answer</span></span></summary>
+        <span class="legend"><span><i style="background:var(--violet)"></i><span id="legendTrail">her trail</span></span><span><i style="background:var(--wrong)"></i>wrong turn</span><span><i style="background:var(--found)"></i>the answer</span></span></summary>
       <div id="map" aria-label="Trail map of the week"></div>
     </details>
 
@@ -274,10 +274,24 @@ const GROUPS = [
     "What do I keep looking for? Draft my map.",
   ]],
 ];
-const DEMOS = GROUPS.flatMap(g => g[2]);
+// starters for someone's own trail: they work whatever is in it
+const OWN_GROUPS = [
+  ["Pick up where you left off", "#6E56CF", [
+    "What was I working on yesterday?",
+    "Which files did I open this week?",
+  ]],
+  ["Find something again", "#E8A23B", [
+    "What is the last PDF I opened?",
+    "Which spreadsheets did I use this week?",
+  ]],
+  ["Spot a pattern", "#12976A", [
+    "What do I keep looking for?",
+  ]],
+];
+let DEMOS = GROUPS.flatMap(g => g[2]);
 // the backup video plays one or two per group, about 4 minutes
 const AUTO = [0, 1, 3, 4, 7, 9, 10, 11].map(i => DEMOS[i]);
-const LOADING = [
+let LOADING = [
   "Reading the trail…",
   "Checking which file ended the search…",
   "SharePoint search suggested “v3_final”. Ignoring it.",
@@ -559,8 +573,8 @@ function showAbout(demo) {
       "       <li>The trail is one week of searches, files opened, meetings and terminal commands.</li>\n" +
       "       <li>Dora only reads files in the trail, never the whole intranet.</li>\n" +
       "       <li>Writes (test cases, map pages) wait for your approval.</li></ul>"
-    : "<ul><li>Collected from this laptop: work and docs pages, the searches that led to them, files you opened, your calendar.</li>\n" +
-      "       <li>Personal browsing is never kept. Secrets files (.env, keys, credentials) are never read.</li>\n" +
+    : "<ul><li>Collected from this laptop: work and docs pages, the searches that led to them, files you opened, terminal commands, your calendar.</li>\n" +
+      "       <li>Shopping, news and video sites are dropped unless you chose to keep everything. Hidden files and files named like keys or passwords are never read.</li>\n" +
       "       <li>The trail is a file on this machine. Delete it any time: .desirepath/data/trail.real.json in your home folder.</li>\n" +
       "       <li>Writes wait for your approval.</li></ul>";
 }
@@ -634,8 +648,12 @@ const ask = q => {
 const resume = ok => call("/api/resume", { thread: current.thread, approve: ok, count: current.interrupt.length, q: $("q").value });
 
 $("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (q) ask(q); };
-$("nav").innerHTML = GROUPS.map(([label, color, qs]) => '<div class="navlabel">' + label + "</div>" +
-  qs.map(d => '<button type="button" data-i="' + DEMOS.indexOf(d) + '"><span class="ic" style="background:' + color + '">' + (DEMOS.indexOf(d) + 1) + "</span>" + esc(d) + "</button>").join("")).join("");
+const renderNav = groups => {
+  DEMOS = groups.flatMap(g => g[2]);
+  $("nav").innerHTML = groups.map(([label, color, qs]) => '<div class="navlabel">' + label + "</div>" +
+    qs.map(d => '<button type="button" data-i="' + DEMOS.indexOf(d) + '"><span class="ic" style="background:' + color + '">' + (DEMOS.indexOf(d) + 1) + "</span>" + esc(d) + "</button>").join("")).join("");
+};
+renderNav(GROUPS);
 $("nav").onclick = e => { const b = e.target.closest("button"); if (b) ask(DEMOS[b.dataset.i]); };
 
 // opened as a file (double-click, editor preview): there is no server behind it, so say how to open it properly
@@ -652,7 +670,9 @@ fetch("/api/trail").then(r => r.json()).then(d => {
     $("who").textContent = "You"; $("role").textContent = "Your last week on this laptop"; $("avatar").textContent = "Y";
     $("mapName").textContent = "Your week";
     $("s2d").textContent = "websites visited";
-    $("nav").style.display = "none";  // demo questions are about Maya's fictional week, not this laptop
+    renderNav(OWN_GROUPS);  // the demo questions are about Maya's fictional week, not this laptop
+    LOADING = ["Reading your trail…", "Checking which file ended the search…", "Following the footprints…"];
+    $("legendTrail").textContent = "your trail";
   }
   drawMap();
   setStats(EVENTS, null, "");

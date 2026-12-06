@@ -13,7 +13,7 @@ os.environ.update(ANTHROPIC_API_KEY="dummy", LANGSMITH_API_KEY="", LANGCHAIN_API
 
 from desirepath import trail, web  # noqa: E402
 from desirepath.agent import PERMISSIONS, WORKSPACE  # noqa: E402
-from desirepath.redact import redact_text, redact_url  # noqa: E402
+from desirepath.redact import redact_document, redact_text, redact_url  # noqa: E402
 
 
 def test_no_tracing_without_a_key():
@@ -36,6 +36,23 @@ def test_api_key_is_never_stored():
         assert os.environ["ANTHROPIC_API_KEY"] == "typed-key"
         assert before == {p: p.stat().st_mtime_ns for p in home.ROOT.glob("*")}
     home.SETTINGS, getpass.getpass, os.environ["ANTHROPIC_API_KEY"] = old
+
+
+def test_nothing_is_collected_without_a_yes():
+    import builtins
+    import tempfile
+    from desirepath import app
+    old, built = (app.OWN, app.build_trail, builtins.input), []
+
+    def closed(*a):
+        raise EOFError
+    with tempfile.TemporaryDirectory() as d:
+        app.OWN, app.build_trail = Path(d) / "none.json", lambda: built.append(1)
+        for reply, n in ((lambda *a: "n", 0), (closed, 0), (lambda *a: "y", 1)):
+            builtins.input = reply
+            app.ensure_trail()
+            assert len(built) == n
+    app.OWN, app.build_trail, builtins.input = old
 
 
 def test_other_websites_cannot_use_the_server():
@@ -93,6 +110,35 @@ def test_redaction():
     assert "abc" not in redact_url("https://a.sharepoint.com/x?access_token=abc#id_token=abc")
     for s in ("mkdir -p build/out", "ssh -p 2222 host", "python run_bench.py --clock 48MHz"):  # normal commands survive
         assert redact_text(s) == s, redact_text(s)
+
+
+def test_passwords_in_documents_never_reach_the_model():
+    import tempfile
+    samples = ("Wifi password: hunter2", "The password is hunter2", "Password: correct horse hunter2", "Passwort: hunter2",
+               '{"user": "a", "password": "hunter2"}', "recovery passphrase: hunter2", "echo hunter2 | sudo -S ls",
+               "-----BEGIN RSA PRIVATE KEY-----\nhunter2\n-----END RSA PRIVATE KEY-----", "Card PIN: hunter2",
+               "site,username,password\nbank.com,me,hunter2", "| Site | Password |\n|---|---|\n| bank | hunter2 |")
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d).resolve() / "notes.txt"
+        for s in samples:
+            f.write_text("Trip notes\n" + s)
+            assert "hunter2" not in trail.open_document([{"path": str(f)}], str(f)) + trail.snippet(str(f)), s
+    assert "1111" not in redact_document("Visa 4111 1111 1111 1111") and "3704" not in redact_document("IBAN DE89 3704 0044 0532 0130 00")
+    for s in ("Author: Maya", "Keywords: adc, test", "Order 1234 5678 9012 3456", "Spinning: 40 rpm", "Password rules changed in May"):
+        assert redact_document(s) == s, redact_document(s)
+    for p in ("/x/Passwörter/Passwort Liste.xlsx", "/x/github-recovery-codes.txt", "/x/Chrome Passwords.csv"):
+        assert trail.is_secret(p), p
+
+
+def test_sign_in_and_password_pages_are_never_collected():
+    from datetime import datetime
+    from desirepath.collectors import classify_url
+    os.environ["DESIREPATH_KEEP_ALL"] = "1"
+    for u in ("https://my.1password.com/vaults/x", "https://github.com/login", "https://github.com/password_reset/abc123",
+              "https://passwords.google.com/x", "https://acme.atlassian.net/invite/abc"):
+        assert classify_url(u, "Title", datetime.now(), "t") is None, u
+    assert classify_url("https://github.com/acme/x/pull/4", "Fix", datetime.now(), "t")
+    del os.environ["DESIREPATH_KEEP_ALL"]
 
 
 if __name__ == "__main__":

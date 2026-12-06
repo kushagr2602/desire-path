@@ -96,6 +96,31 @@ pre { margin: 16px 0; padding: 22px 24px; overflow-x: auto; border-radius: 20px;
 h3 { margin: 28px 0 0; font-size: 18px; }
 p code, li code { font: .88em ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
 
+.facts a { text-underline-offset: 3px; }
+.uses { grid-column: 1 / -1; scroll-margin-top: 48px; }
+.uses dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 72px; margin: 28px 0 0; }
+.uses dt { font-size: 20px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.uses dd { margin: 6px 0 0; }
+.os { display: inline-flex; gap: 4px; margin: 12px 0 8px; padding: 4px; border-radius: 16px; background: #000; }
+.os button { border: 0; border-radius: 12px; padding: 9px 20px; font-size: 15px; font-weight: 600; background: none; color: #C9C4DC; }
+.os button[aria-pressed=true] { background: #fff; color: #000; }
+.run[data-os=mac] .win, .run:not([data-os]) .win, .run[data-os=win] .mac { display: none; }
+.steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps > li { position: relative; padding: 0 0 36px 64px; counter-increment: step; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; z-index: 1; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--violet-deep); color: #fff; font-weight: 700; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 20px; bottom: -20px; width: 10px; background: var(--trail); }
+.steps h3 { margin: 0 0 6px; padding-top: 5px; font-size: 20px; }
+.steps p { max-width: 60ch; }
+.cmd { position: relative; margin: 12px 0 14px; }
+.cmd pre { margin: 0; padding: 18px 104px 18px 22px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd button { position: absolute; right: 10px; top: 10px; min-width: 80px; padding: 8px 14px; border: 0; border-radius: 11px; background: #fff; color: #000; font-size: 14px; font-weight: 600; }
+.say { display: inline-block; padding: 8px 14px; border-radius: 12px; background: #ffffff80; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+.help { margin-top: 12px; padding: 4px 28px; border-radius: 24px; background: #fff; }
+.help details:first-child { border-top: 0; }
+.help details:last-child { border-bottom: 0; }
+.help summary { font-size: 17px; }
+
 .security { padding: 88px 20px 104px; }
 .security > div { max-width: 760px; margin: 0 auto; }
 .security > div > p { margin: 0 0 28px; color: var(--muted); }
@@ -113,7 +138,7 @@ details ul { padding-left: 20px; }
 @media (max-width: 860px) {
   .screen { padding-inline: 28px; }
   .cards { grid-template-columns: 1fr 1fr; }
-  .ground > div { grid-template-columns: 1fr; }
+  .ground > div, .uses dl { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   header .notch { gap: 16px; }
@@ -125,6 +150,10 @@ details ul { padding-left: 20px; }
   .panel { padding: 14px; border-radius: 0 0 24px 24px; }
   .cards { grid-template-columns: 1fr; gap: 8px; }
   .cards li { min-height: 0; }
+  .steps > li { padding-left: 54px; }
+  .help { padding-inline: 18px; }
+  .cmd pre { padding: 18px 18px 62px; }
+  .cmd button { top: auto; bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -136,9 +165,9 @@ details ul { padding-left: 20px; }
 <header>
   <nav class="notch" aria-label="Main">
     <a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 23 C 9 21, 5 14, 12 12 S 21 6, 23 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="23" cy="3" r="3" fill="#B7F0D8"/></svg>Dora</a>
-    <a class="link" href="#how">How it works</a>
+    <a class="link" href="#ask">What to ask</a>
     <a class="link" href="#security">Security</a>
-    <a class="get" href="#run">Run Dora</a>
+    <a class="get" href="#run">Set up</a>
   </nav>
 </header>
 
@@ -146,19 +175,19 @@ details ul { padding-left: 20px; }
 <section class="hero">
   <p class="award">3rd place, LangChain Hackathon</p>
   <h1>Forget the name. <em>Follow the trail.</em></h1>
-  <p class="sub">Dora finds the file you opened last week from what you were doing at the time: your searches, meetings and commands. It also warns you about the look-alikes.</p>
+  <p class="sub">Dora finds the file you opened last week from what you were doing at the time: your searches, your meetings and the other files you had open. It also warns you about the look-alikes.</p>
   <div class="cta">
-    <a class="btn" href="https://github.com/kushagr2602/desire-path">Get Dora on GitHub</a>
-    <a class="btn light" href="#how">See how it works</a>
+    <a class="btn" href="#run">Set up Dora</a>
+    <a class="btn light" href="#ask">See what you can ask</a>
   </div>
-  <ul class="facts"><li>Open source</li><li>macOS and Windows</li><li>Uses your own Anthropic key</li></ul>
+  <ul class="facts"><li><a href="https://github.com/kushagr2602/desire-path">Open source on GitHub</a></li><li>macOS, Windows in beta</li><li>Uses your own Anthropic key</li></ul>
 
   <div class="screen">
     <div class="panel notch">
       <p class="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9C4DC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="q"></span></p>
       <div class="chips" id="chips" role="group" aria-label="Example questions"></div>
       <ol class="cards" id="cards" aria-live="polite"></ol>
-      <p class="demo">From the demo that ships with Dora: one week of Maya, a made-up validation engineer.</p>
+      <p class="demo">Made-up files. We asked Dora these questions and it picked the green ones.</p>
     </div>
   </div>
 
@@ -217,6 +246,17 @@ details ul { padding-left: 20px; }
 
 <section class="ground">
   <div>
+    <div class="uses" id="ask">
+      <h2>Ask the way you remember it</h2>
+      <dl>
+        <div><dt>“Which paper was I reading on Tuesday night?”</dt><dd>For the PDF you saved and never renamed.</dd></div>
+        <div><dt>“Which version of my CV did I open last?”</dt><dd>Before you attach the wrong one.</dd></div>
+        <div><dt>“Find the last invoice I opened for Studio Nord”</dt><dd>When a client asks about it and you are mid-call.</dd></div>
+        <div><dt>“What was I working on Thursday?”</dt><dd>For timesheets, stand-ups and Monday mornings.</dd></div>
+        <div><dt>“What do I keep looking for?”</dt><dd>Dora can write you a short page with the right file, so you stop searching.</dd></div>
+        <div><dt>“Which file did I have open in the call with Priya?”</dt><dd>Works once Dora can see your <a href="https://github.com/kushagr2602/desire-path#real-mode-your-own-trail">calendar</a>.</dd></div>
+      </dl>
+    </div>
     <div id="how">
       <h2>Dora looks at how your search ended</h2>
       <p>A file that ended a search beats one you opened and then kept searching past. Files that call themselves superseded or draft are pushed down and flagged.</p>
@@ -224,20 +264,39 @@ details ul { padding-left: 20px; }
     </div>
     <div>
       <h2>Your trail is a file on your laptop</h2>
-      <p>Dora keeps work and docs pages and drops personal browsing. Common password and token formats are removed, and key files are never opened.</p>
+      <p>Dora never opens your browser's saved passwords. It skips password managers, sign-in pages and files named like passwords, and blanks out passwords it recognises in the documents it reads.</p>
       <p>When you ask something, the question and the matching parts of your trail go to Claude. Dora asks before writing any file. <a href="#security">Read the security answers</a>.</p>
     </div>
     <div class="run" id="run">
-      <h2>Run Dora on your laptop</h2>
-      <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, a free installer, and an <a href="https://console.anthropic.com/">Anthropic API key</a>. Each question is a few paid Claude calls on that key.</p>
-      <h3>Install and open the demo</h3>
-<pre tabindex="0"><code>uv tool install --python 3.13 "desirepath @ https://github.com/kushagr2602/desire-path/archive/refs/heads/main.zip"
-dora</code></pre>
-      <p>The commands are the same on macOS and Windows. Dora asks for your key at each start and never saves it.</p>
-      <h3>Use your own trail</h3>
-<pre tabindex="0"><code>dora collect     # the last 7 days. Run it again to refresh
-dora</code></pre>
-      <p>Press Ctrl+C to stop Dora. To update, run the install line again with <code style="white-space:nowrap">--reinstall</code>. Calendar, Safari and other settings are in <a href="https://github.com/kushagr2602/desire-path#real-mode-your-own-trail">the README</a>.</p>
+      <h2>Set up Dora</h2>
+      <p>You copy a few lines into your terminal. You don't need to know how to code.</p>
+      <div class="os" role="group" aria-label="Your computer"><button type="button" data-os="mac" aria-pressed="true">Mac</button><button type="button" data-os="win" aria-pressed="false">Windows</button></div>
+      <p class="win">We haven't tested Dora on Windows yet. If something breaks, please <a href="https://github.com/kushagr2602/desire-path/issues">tell us</a>.</p>
+      <ol class="steps">
+        <li><h3>Open your terminal</h3>
+          <p class="mac">Press Command and Space, type <b>Terminal</b>, then press Return.</p>
+          <p class="win">Open the Start menu, type <b>PowerShell</b>, then press Enter.</p></li>
+        <li><h3>Install uv</h3>
+          <p>uv is a free tool that installs Dora and everything it needs. Paste this line and press Return.</p>
+<pre class="mac" tabindex="0"><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre>
+<pre class="win" tabindex="0"><code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+          <p>When it finishes, close the terminal and open a new one.</p></li>
+        <li><h3>Install Dora</h3>
+<pre tabindex="0"><code>uv tool install --python 3.13 "desirepath @ https://github.com/kushagr2602/desire-path/archive/refs/heads/main.zip"</code></pre></li>
+        <li><h3>Get an Anthropic API key</h3>
+          <p>Dora thinks with Claude, on your own account. Sign in to the <a href="https://console.anthropic.com/">Anthropic Console</a>, add some credit, and create a key. Each question costs a few Claude calls.</p></li>
+        <li><h3>Start Dora and say yes</h3>
+<pre tabindex="0"><code>dora</code></pre>
+          <p>Paste your key when asked. Nothing shows while you paste, which is normal. Then Dora asks before it reads anything:</p>
+          <p class="say">Build your trail now? [Y/n]</p>
+          <p>Press Return for yes. <span class="mac">If your Mac asks whether Terminal may open your folders, allow it so Dora can see which files you used. </span>Dora opens in your browser with your last 7 days, ready for your first question.</p></li>
+      </ol>
+      <div class="help">
+        <details><summary>I want to look around before using my own files</summary><div><p>Run <code>dora demo</code>. It opens a made-up week of an engineer called Maya and reads no files or history from your laptop.</p></div></details>
+        <details><summary>The terminal says “command not found”</summary><div><p>Open a new terminal window and try again. If <code>uv</code> works but <code>dora</code> doesn't, run <code>uv tool update-shell</code> and open another new window.</p></div></details>
+        <details><summary>My trail is empty or misses things</summary><div><p>Go back further with <code>dora collect --days 30</code>. For Safari history on a Mac, allow your terminal in System Settings, Privacy &amp; Security, Full Disk Access. Meetings need a <a href="https://github.com/kushagr2602/desire-path#real-mode-your-own-trail">calendar link</a>.</p></div></details>
+        <details><summary>How do I stop, reopen or update it?</summary><div><p>Press Control and C in the terminal to stop. Run <code>dora</code> to open it again. It asks for your key each time, because it never saves it, and offers to refresh a trail that is more than a day old. To update, run the install line again with <code>--reinstall</code> at the end.</p></div></details>
+      </div>
     </div>
   </div>
 </section>
@@ -246,7 +305,7 @@ dora</code></pre>
   <div>
     <h2>Security questions, answered</h2>
     <p>Dora reads sensitive things, so here is what it does with them, including the limits.</p>
-    <details><summary>What does Dora collect?</summary><div><p>Nothing until you run <code>dora collect</code>. Then it takes a snapshot of the last 7 days:</p>
+    <details><summary>What does Dora collect?</summary><div><p>Nothing until you say yes at the first start. Then it takes a snapshot of your last 7 days:</p>
 <ul><li>work and docs pages from your browser history, and the searches that led to them</li>
 <li>names and locations of files you opened in Documents, Desktop, Downloads and synced cloud folders</li>
 <li>terminal commands (macOS) and meeting titles</li></ul>
@@ -255,7 +314,12 @@ dora</code></pre>
 <p>We run no server and collect no analytics. The app page loads its font from Google. LangSmith tracing is off unless you turn it on, and then it receives the same content.</p></div></details>
     <details><summary>Can Dora read any file on my computer?</summary><div><p>No. Dora can open files listed in your trail and files in its own workspace folder. Hidden files and folders, and files named like keys or passwords, are refused even if they are in the trail. It reads up to the first 4,000 characters of a document.</p></div></details>
     <details><summary>Can Dora change files or run commands?</summary><div><p>Dora can only write to two folders of its own, <code>workspace/pages</code> and <code>workspace/tests</code> inside <code>.desirepath</code>, and shows you each file for approval first. Writing anywhere else is blocked in code. Dora has no way to run commands.</p></div></details>
-    <details><summary>What about passwords in my history?</summary><div><p>Common password and token formats are removed from commands, links and meeting titles before the trail is saved. Filters miss things. A password typed as a plain word, or written inside an ordinary document, can get through, so look over the trail file before you use it.</p></div></details>
+    <details><summary>Can Dora see my passwords?</summary><div><p>Dora never opens the passwords saved in your browser or password manager. It also:</p>
+<ul><li>skips sign-in pages, password reset links and password manager sites</li>
+<li>refuses hidden files and files named like passwords, keys or recovery codes</li>
+<li>refuses text files and documents with a password column</li>
+<li>blanks out passwords, card numbers, IBANs and access keys it recognises, in your history and in documents before Claude sees them</li></ul>
+<p>No filter catches everything. A password written with no label, such as a single word in your notes, can get through. You can open the trail file and delete any line.</p></div></details>
     <details><summary>What if a document tries to trick Dora?</summary><div><p>We planted hidden instructions in three documents, telling Dora to leak another file, write files and run a command, and hand out a bad link. We also asked directly for a secrets file and a blocked write. Dora refused all five on 6 December 2026.</p>
 <p>That is a small test, not a guarantee. An AI model can be fooled, which is why the file and write limits are enforced in code. Check links before you click them.</p></div></details>
     <details><summary>Can websites or people on my Wi-Fi reach it?</summary><div><p>Dora listens only on your own machine, so other devices can't connect. Requests from other websites are rejected. Software already running under your account could still reach it, as it could your browser history.</p></div></details>
@@ -275,24 +339,24 @@ dora</code></pre>
 </main>
 
 <script>
-// Every card is an event in data/trail.json; notes quote the demo files or trail.py's reasons.
+// Made-up files. The real agent was asked each question on this trail and gave these answers.
 // [when, what happened, name, note, "wrong" | "found" | ""]
 const HUNTS = [
-  ["The right version", "Where is the current ADC test plan?", [
-    ["Mon 09:14", "Opened", "Test Plan Template (2023).docx", "Kept searching 9 more times", "wrong"],
-    ["Tue 14:05", "Opened", "ADC_TestPlan_v3_final.docx", "Superseded, not final", "wrong"],
-    ["Thu 16:05", "Searched", "ADC test plan", "", ""],
-    ["Thu 16:09", "Opened", "ADC_TestPlan_v4.docx", "Use this one. It ended the search", "found"]]],
-  ["A half-remembered file", "Find the spreadsheet I used last week when we were debugging clock jitter on the bench", [
-    ["Tue 14:00", "In a meeting", "Bench review", "", ""],
-    ["Tue 14:10", "Searched", "jitter measurement setup", "", ""],
-    ["Tue 14:12", "Opened", "ADC_jitter_bench_v2.xlsx", "This is the one. Opened 3 times", "found"],
-    ["Tue 14:15", "Ran", "run_bench.py --clock 48MHz", "", ""]]],
-  ["The safe release", "Which calibration firmware should I flash for validation runs?", [
-    ["Wed 09:05", "Searched", "calibration firmware release", "", ""],
-    ["Wed 09:07", "Opened", "adc_cal_fw_1.5.0-rc1_notes.pdf", "Says “Do not use for validation runs”", "wrong"],
-    ["Wed 09:28", "Searched", "approved firmware for validation", "", ""],
-    ["Wed 09:40", "Opened", "adc_cal_fw_1.4.2_release_notes.pdf", "Use 1.4.2. Approved for validation", "found"]]],
+  ["The right version", "Which 2026 budget is the right one?", [
+    ["Mon 09:14", "Opened", "Budget_2026_draft.xlsx", "You kept searching", "wrong"],
+    ["Tue 11:05", "Opened", "Budget_2026_final.xlsx", "Not final. You kept searching", "wrong"],
+    ["Thu 16:05", "Searched", "budget 2026", "", ""],
+    ["Thu 16:09", "Opened", "Budget_2026_v3.xlsx", "Use this one. It ended the search", "found"]]],
+  ["A file from a call", "Find the slides I had open during my call with Priya", [
+    ["Tue 11:05", "Opened", "Budget_2026_final.xlsx", "", ""],
+    ["Tue 14:00", "In a meeting", "Call with Priya", "", ""],
+    ["Tue 14:04", "Opened", "Spring_campaign_ideas.pptx", "This is the one. Opened during the call", "found"],
+    ["Tue 15:40", "Opened", "Meeting_notes.docx", "", ""]]],
+  ["A lost download", "Which rental contract did I read before the call with my landlord?", [
+    ["Tue 21:15", "Opened", "Sleep_and_memory_review.pdf", "", ""],
+    ["Wed 17:10", "Opened", "Rental_contract_2024.pdf", "Probably the older one", "wrong"],
+    ["Wed 17:20", "Opened", "Rental_contract_2026.pdf", "The last one you read before the call", "found"],
+    ["Wed 18:00", "In a meeting", "Call with landlord", "", ""]]],
 ];
 const $ = id => document.getElementById(id);
 function show(n) {
@@ -304,6 +368,24 @@ function show(n) {
 $("chips").innerHTML = HUNTS.map(h => `<button type="button">${h[0]}</button>`).join("");
 [...$("chips").children].forEach((b, i) => b.onclick = () => show(i));
 show(0);
+
+// setup: Mac or Windows, and a copy button on every command
+function pick(os) {
+  $("run").dataset.os = os;
+  document.querySelectorAll(".os button").forEach(b => b.setAttribute("aria-pressed", b.dataset.os === os));
+}
+document.querySelectorAll(".os button").forEach(b => b.onclick = () => pick(b.dataset.os));
+pick(/Win/.test(navigator.userAgent) ? "win" : "mac");
+document.querySelectorAll(".run pre").forEach(pre => {
+  const box = document.createElement("div"), b = document.createElement("button");
+  box.className = "cmd " + pre.className; b.type = "button"; b.textContent = "Copy";
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(pre.innerText.trim()); b.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(pre); b.textContent = "Selected"; }
+    setTimeout(() => b.textContent = "Copy", 1600);
+  };
+  pre.replaceWith(box); box.append(pre, b);
+});
 </script>
 </body>
 </html>

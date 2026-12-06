@@ -42,29 +42,38 @@ Maya, a validation engineer, plus a fake intranet. Nothing in it is real.
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it brings its own Python) and an
-[Anthropic API key](https://console.anthropic.com/). The same commands work on macOS and Windows:
+[Anthropic API key](https://console.anthropic.com/). The same commands are meant for macOS and Windows, but Windows is not tested yet.
+For a step-by-step guide, see the [website](https://kushagr2602.github.io/desire-path/#run).
 
 ```bash
 uv tool install --python 3.13 "desirepath @ https://github.com/kushagr2602/desire-path/archive/refs/heads/main.zip"
 dora
 ```
 
-Dora asks for your key, then opens the demo in your browser. The key is never saved, so Dora asks at each start.
+Dora asks for your key, offers to build a trail from your last 7 days, and opens in your browser, ready for your own
+questions. Nothing is read from your laptop until you say yes. To look around with made-up data first, run `dora demo`.
+
+The key is never saved, so Dora asks at each start.
 To skip the question, set the `ANTHROPIC_API_KEY` environment variable, for example from your password manager.
 
 | Command | What it does |
 | --- | --- |
-| `dora` | Opens Dora on your own trail, or on the demo if you have none yet |
+| `dora` | Opens Dora on your own trail. The first start offers to build it, later ones to refresh it after a day |
 | `dora demo` | Opens the demo |
-| `dora collect` | Builds or refreshes your own trail |
+| `dora collect` | Rebuilds your trail with options, such as `--days 14` or a calendar file |
 | `dora chat` | Chat in the terminal, approve writes with y/n |
+
+If your terminal can't find `dora`, run `uv tool update-shell` and open a new terminal.
 
 To update, run the install command again with `--reinstall`. To remove Dora, run
 `uv tool uninstall desirepath` and delete the `.desirepath` folder in your home folder.
 
 ### Questions to try
 
-The sidebar on the demo page has all of these, grouped by what they show:
+On your own trail: *Which version of my CV did I open last?*, *What was I working on Thursday?*,
+*Which paper was I reading on Tuesday night?*, *What do I keep looking for?*
+
+In the demo, the sidebar has all of these, grouped by what they show:
 
 | Question | What Dora does |
 | --- | --- |
@@ -81,13 +90,13 @@ in `agent.py` and can be changed with `DESIREPATH_MODEL` in the [settings](#sett
 
 ## Real mode: your own trail
 
-Desire Path can also build a trail from your own computer. The trail stays on your
+Dora builds your trail from your own computer the first time you run `dora`. The trail stays on your
 machine. When you ask something, your question, the matching parts of your trail and the text of any
 document Dora opens go to Anthropic (and to LangSmith, only if you turn tracing on).
 
 ```bash
-dora collect            # the last 7 days. Run it again to refresh
-dora
+dora                        # offers to build or refresh your trail, then opens
+dora collect --days 14      # go back further
 ```
 
 | Signal | macOS | Windows |
@@ -104,8 +113,9 @@ What it keeps, and what it doesn't:
   GitHub, Stack Overflow, docs pages…). Web searches are kept only if they led to one of those
   pages. YouTube, news and shopping are dropped. `DESIREPATH_KEEP_ALL=1` keeps everything.
 - **Secrets are filtered.** Common token and password formats in URLs, commands and meeting titles are
-  redacted, and hidden files and files named like keys and passwords are never collected or opened. Filters miss
-  things: a password typed as a plain argument, or written inside a normal document, can get through.
+  redacted, and so are passwords, card numbers and IBANs in documents before Claude sees them. Saved browser passwords
+  are never opened. Password managers, sign-in pages, hidden files and files named like keys and passwords are skipped.
+  Filters miss things: a password written with no label can get through.
 - **Yours to check.** The trail is one readable file. Look it over before you use it or show it to anyone.
 
 Safari history needs Full Disk Access for your terminal (System Settings > Privacy & Security).
@@ -123,7 +133,7 @@ open on macOS. Set `DESIREPATH_HOME` to use another folder.
 | --- | --- |
 | `settings.txt` | Your settings, if you make one. No API keys |
 | `data/trail.json` | The demo trail (Maya's week), rebuilt when it gets old |
-| `data/trail.real.json` | Your own trail, made by `dora collect`. Restart Dora after refreshing it |
+| `data/trail.real.json` | Your own trail. Restart Dora after refreshing it |
 | `workspace/intranet/` | The demo world's fake documents |
 | `workspace/pages/` | "Where to find it" pages Dora writes, after you approve |
 | `workspace/tests/` | Test cases Dora writes, after you approve |

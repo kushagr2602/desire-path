@@ -370,7 +370,7 @@ def main() -> None:
     print(f"{system}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     for r in reports:
         print(f"  {r.name}: {r.events} events" + (f"  ({r.error})" if r.error else ""))
-    print(f"wrote {a.out}\nLook it over, then run: dora")
+    print(f"Your trail: {a.out}\nYou can open that file and delete any line.")
 
 
 if __name__ == "__main__":

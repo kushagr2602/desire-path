@@ -1,8 +1,8 @@
 """The `dora` command.
 
-    dora            open Dora on your own trail, or on the demo if you have none yet
+    dora            open Dora on your own trail (the first start offers to build it)
     dora demo       open the demo: Maya's made-up week
-    dora collect    build or refresh your trail (dora collect --help for options)
+    dora collect    rebuild your trail with options (dora collect --help)
     dora chat       chat in the terminal
 """
 import argparse
@@ -29,6 +29,36 @@ def ensure_key() -> None:
     os.environ["ANTHROPIC_API_KEY"] = key
 
 
+def yes(question: str) -> bool:
+    try:
+        return input(f"{question} [Y/n] ").strip().lower() in ("", "y", "yes")
+    except EOFError:   # no one at the keyboard: never collect without an answer
+        return False
+
+
+def build_trail() -> None:
+    from desirepath import collect
+    sys.argv = ["dora collect"]
+    try:
+        collect.main()
+    except SystemExit as e:
+        print(e)
+
+
+def ensure_trail() -> None:
+    """Dora works on the user's own trail. Nothing is read from the laptop before they say yes."""
+    if not OWN.exists():
+        print("\nDora finds your files from your last 7 days on this laptop: work pages and searches in your\n"
+              "browser, files you opened, terminal commands and meetings. The trail stays in a file here.\n"
+              "When you ask something, the matching parts go to Claude.")
+        if yes("Build your trail now?"):
+            build_trail()
+    else:
+        days = (datetime.now() - datetime.fromtimestamp(OWN.stat().st_mtime)).days
+        if days and yes(f"Your trail is {days} day{'s' if days > 1 else ''} old. Replace it with your last 7 days?"):
+            build_trail()
+
+
 def ensure_demo() -> None:
     """The demo questions say "last week", so a demo trail older than that is rebuilt."""
     from desirepath import seed, trail
@@ -41,7 +71,8 @@ def main() -> None:
     if sys.argv[1:2] == ["collect"]:
         from desirepath import collect
         sys.argv[:2] = ["dora collect"]
-        return collect.main()
+        collect.main()
+        return print("To open Dora on it: dora")
     ap = argparse.ArgumentParser(prog="dora", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", nargs="?", choices=["demo", "collect", "chat"])
     ap.add_argument("--port", type=int, default=8765)
@@ -50,14 +81,16 @@ def main() -> None:
     load_settings()
     if a.command == "demo":
         os.environ["DESIREPATH_TRAIL"] = ""
-    elif not os.getenv("DESIREPATH_TRAIL") and OWN.exists():
-        os.environ["DESIREPATH_TRAIL"] = str(OWN)
     ensure_key()
+    if a.command != "demo" and not os.getenv("DESIREPATH_TRAIL"):
+        ensure_trail()
+        if OWN.exists():
+            os.environ["DESIREPATH_TRAIL"] = str(OWN)
     if os.getenv("DESIREPATH_TRAIL"):
         print("Using your own trail. Run dora demo for the demo.")
     else:
         ensure_demo()
-        print("Showing the demo. Run dora collect to build your own trail.")
+        print("Showing the demo: a made-up week. To use Dora on your own files, run dora and answer yes.")
     if a.command == "chat":
         from desirepath import cli
         return cli.main()

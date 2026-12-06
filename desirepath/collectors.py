@@ -245,7 +245,11 @@ DOC_HOSTS = ("stackoverflow.com", "stackexchange.com", "superuser.com", "serverf
 DOC_PATH_HINTS = ("/docs", "/documentation", "/guide", "/reference", "/manual", "/tutorial",
                   "/api/", "/howto", "/how-to", "/questions/", "/issues/", "/discussions/")
 SKIP_PATH_HINTS = ("login", "signin", "sign-in", "oauth", "authorize", "logout", "/sso", "/sessions/",
-                   "/session/", "callback", "/2fa", "two-factor", "/verify")
+                   "/session/", "callback", "/2fa", "two-factor", "/verify",
+                   "password", "passwort", "/reset", "/invite", "/magic")
+# password managers: never kept, even with DESIREPATH_KEEP_ALL
+VAULT_HOSTS = ("1password.com", "1password.eu", "lastpass.com", "bitwarden.com", "bitwarden.eu", "dashlane.com",
+               "keepersecurity.com", "nordpass.com", "proton.me", "passwords.google.com")
 
 EXTRA_DOC_HOSTS: list[str] = []   # filled from config
 EXCLUDE_HOSTS: list[str] = []
@@ -267,7 +271,7 @@ def classify_url(url: str, title: str, ts: datetime, source: str) -> Event | Non
     except ValueError:
         return None
     host = (p.hostname or "").lower()
-    if not host or p.scheme not in ("http", "https") or _host_in(host, EXCLUDE_HOSTS):
+    if not host or p.scheme not in ("http", "https") or _host_in(host, EXCLUDE_HOSTS) or _host_in(host, VAULT_HOSTS):
         return None
     if host in ("localhost", "127.0.0.1") or re.match(r"^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\.", host):
         return None
