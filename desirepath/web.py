@@ -146,6 +146,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "forbidden"})
         if self.path.split("?")[0] == "/":
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if self.path == "/logo.png":
+            return self._send(200, PAGE.with_name("logo.png").read_bytes(), "image/png")
         if self.path == "/api/trail":
             evs = [{k: v for k, v in e.items() if k != "_t"} for e in _evs()]
             return self._send(200, {"events": evs, "demo": not os.getenv("DESIREPATH_TRAIL"),

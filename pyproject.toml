@@ -19,7 +19,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["desirepath"]
-package-data = { desirepath = ["web.html"] }
+package-data = { desirepath = ["web.html", "logo.png"] }
 
 # every package Dora installs, at the exact version we tested (made from requirements.in)
 [tool.setuptools.dynamic]

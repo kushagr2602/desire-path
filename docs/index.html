@@ -6,7 +6,7 @@
 <title>Dora by Desire Path</title>
 <meta name="description" content="Dora finds the file you opened last week from what you were doing at the time.">
 <link rel="canonical" href="https://kushagr2602.github.io/desire-path/">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" href="logo.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kushagr2602.github.io/desire-path/">
 <meta property="og:title" content="Dora: forget the name, follow the trail">
@@ -29,7 +29,7 @@ a { color: inherit; }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
 
-/* ---------- notch: the nav and the panel hang from an edge the same way */
+/* ---------- notch: the nav hangs from the top edge */
 .notch { position: relative; background: #000; color: #fff; }
 .notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 18px; height: 18px;
   background: radial-gradient(circle at 0 100%, transparent 17.5px, #000 18px); }
@@ -41,7 +41,6 @@ header .notch { display: flex; align-items: center; gap: 28px; height: 60px; pad
 header a { text-decoration: none; color: #C9C4DC; }
 header a:hover { color: #fff; }
 header .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
-header .brand svg { background: var(--violet); border-radius: 9px; padding: 6px; width: 32px; height: 32px; }
 header .get { background: #fff; color: #000; font-weight: 600; padding: 8px 16px; border-radius: 12px; }
 header .get:hover { color: #000; opacity: .88; }
 
@@ -61,24 +60,27 @@ h1 em { display: block; margin-top: .05em; font-family: Newsreader, Georgia, ser
 .screen { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 64px 400px; overflow: hidden;
   border: 1px solid #ffffff90; border-bottom: 0; border-radius: 34px 34px 0 0; background: linear-gradient(#ffffff30, #ffffff00 70%);
   -webkit-mask: linear-gradient(#000 calc(100% - 260px), transparent calc(100% - 100px)); mask: linear-gradient(#000 calc(100% - 260px), transparent calc(100% - 100px)); }
-.panel { padding: 18px 20px 20px; border-radius: 0 0 30px 30px; text-align: left; }
+/* dark glass, denser towards the bottom where the sky behind it gets light */
+.panel { margin-top: 36px; padding: 18px 20px 20px; border: 1px solid #ffffff59; border-radius: 30px; text-align: left; color: #fff;
+  background: linear-gradient(165deg, #ffffff2e, #ffffff00 45%), linear-gradient(#240f85a6, #240f72d9);
+  box-shadow: inset 0 1px 0 #ffffff80, 0 26px 50px -18px #1b1145a6; }
 .ask { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; font-size: 17px; line-height: 1.35; }
 .ask svg { flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
-.chips button { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; background: #26242F; color: #C9C4DC; }
+.chips button { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; background: #ffffff1f; color: #E4DFF5; }
 .chips button:hover { color: #fff; }
 .chips button[aria-pressed=true] { background: #fff; color: #000; }
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.cards li { display: flex; flex-direction: column; min-height: 164px; padding: 14px; border-radius: 16px; background: #26242F; color: #fff;
+.cards li { display: flex; flex-direction: column; min-height: 164px; padding: 14px; border-radius: 16px; background: #ffffff1a; box-shadow: inset 0 0 0 1px #ffffff26; color: #fff;
   font-size: 15px; line-height: 1.35; animation: step .35s both; animation-delay: calc(var(--i) * .14s); }
-.cards .when { color: #C9C4DC; font-size: 13px; margin-bottom: 8px; }
+.cards .when { color: #E4DFF5; font-size: 13px; margin-bottom: 8px; }
 .cards b { font-weight: 600; overflow-wrap: anywhere; }
-.cards .note { margin-top: auto; padding-top: 10px; font-size: 13px; color: #C9C4DC; }
+.cards .note { margin-top: auto; padding-top: 10px; font-size: 13px; color: #E4DFF5; }
 .cards .wrong b { text-decoration: line-through 2px var(--wrong); }
-.cards .wrong .note { color: #FF9D80; }
+.cards .wrong .note { color: #FFB59E; }
 .cards .found { background: #0B7A54; }
 .cards .found .when, .cards .found .note { color: #fff; }
-.demo { margin: 14px 0 0; font-size: 13px; color: #A7A2BB; }
+.demo { margin: 14px 0 0; font-size: 13px; color: #E4DFF5; }
 @keyframes step { from { opacity: 0; transform: translateX(-10px); } }
 
 .scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 440px; display: block; }
@@ -86,11 +88,16 @@ h1 em { display: block; margin-top: .05em; font-family: Newsreader, Georgia, ser
 @keyframes wear { from { stroke-dashoffset: 1; } }
 
 /* ---------- below the hill */
-.ground { position: relative; margin-top: -1px; background: var(--grass-dark); padding: 72px 20px 88px; }
-.ground > div { max-width: 992px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 56px 72px; }
+.ground { position: relative; margin-top: -1px; background: var(--grass-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath d='M0 260C260 120 520 130 760 230S1220 380 1440 260V560C1200 700 980 520 700 500S240 660 0 560Z' fill='%23A5D294'/%3E%3Cpath d='M0 640C300 740 560 600 820 660S1260 780 1440 640V760C1200 880 960 760 760 770S260 860 0 760Z' fill='%2378B267'/%3E%3C/svg%3E") 0 0 / 100% 900px; padding: 72px 20px 88px; }
+.ground > div { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+/* raised glass: text sits on these, not on the grass */
+.ground > div > div:not(.run), .steps > li, .help { border: 1px solid #ffffffb3; border-radius: 26px;
+  background: linear-gradient(150deg, #ffffffc7, #ffffff80); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 #fff, 0 16px 34px -14px #1f4a1866, 0 2px 5px #1f4a181f; }
+.ground > div > div:not(.run) { padding: 32px 34px 24px; }
 h2 { margin: 0 0 12px; font-size: 32px; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 .ground p { margin: 0 0 12px; max-width: 46ch; }
-.run { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 32px; }
+.run { grid-column: 1 / -1; min-width: 0; margin-top: 44px; scroll-margin-top: 32px; }
 pre { margin: 16px 0; padding: 22px 24px; overflow-x: auto; border-radius: 20px; background: #000; color: #fff; font: 14px/1.75 ui-monospace, "SF Mono", Menlo, monospace; }
 
 h3 { margin: 28px 0 0; font-size: 18px; }
@@ -106,11 +113,11 @@ p code, li code { font: .88em ui-monospace, "SF Mono", Menlo, monospace; overflo
 .os button[aria-pressed=true] { background: #fff; color: #000; }
 .run[data-os=mac] .win, .run:not([data-os]) .win, .run[data-os=win] .mac { display: none; }
 .steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
-.steps > li { position: relative; padding: 0 0 36px 64px; counter-increment: step; }
-.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; z-index: 1; width: 40px; height: 40px; border-radius: 50%;
+.steps > li { position: relative; margin: 0 0 20px 64px; padding: 22px 28px 14px; counter-increment: step; scroll-margin-top: 20px; }
+.steps > li::before { content: counter(step); position: absolute; left: -65px; top: 18px; z-index: 1; width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center; background: var(--violet-deep); color: #fff; font-weight: 700; }
-.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 20px; bottom: -20px; width: 10px; background: var(--trail); }
-.steps h3 { margin: 0 0 6px; padding-top: 5px; font-size: 20px; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: -50px; top: 38px; bottom: -60px; width: 10px; background: var(--trail); }
+.steps h3 { margin: 0 0 6px; font-size: 20px; }
 .steps p { max-width: 60ch; }
 .cmd { position: relative; margin: 12px 0 14px; }
 .cmd pre { margin: 0; padding: 18px 104px 18px 22px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -120,7 +127,8 @@ p code, li code { font: .88em ui-monospace, "SF Mono", Menlo, monospace; overflo
 .keys ol { margin: 0 0 12px; padding-left: 20px; }
 .keys li { margin-bottom: 6px; }
 .say { display: inline-block; padding: 8px 14px; border-radius: 12px; background: #ffffff80; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
-.help { margin-top: 12px; padding: 4px 28px; border-radius: 24px; background: #fff; }
+.help { margin-top: 28px; padding: 4px 28px; }
+.help details { border-color: #1a1d2e26; }
 .help details:first-child { border-top: 0; }
 .help details:last-child { border-bottom: 0; }
 .help summary { font-size: 17px; }
@@ -152,10 +160,14 @@ details ul { padding-left: 20px; }
   .sub { font-size: 17px; }
   .scene { height: 300px; }
   .screen { padding: 0 18px 280px; border-radius: 28px 28px 0 0; }
-  .panel { padding: 14px; border-radius: 0 0 24px 24px; }
+  .panel { margin-top: 18px; padding: 14px; border-radius: 24px; }
   .cards { grid-template-columns: 1fr; gap: 8px; }
   .cards li { min-height: 0; }
-  .steps > li { padding-left: 54px; }
+  .ground { padding-inline: 14px; }
+  .ground > div > div:not(.run) { padding: 24px 20px 14px; }
+  .steps > li { margin-left: 44px; padding: 18px 16px 8px; }
+  .steps > li::before { left: -45px; width: 34px; height: 34px; }
+  .steps > li:not(:last-child)::after { left: -33px; }
   .help { padding-inline: 18px; }
   .cmd pre { padding: 18px 18px 62px; }
   .cmd button { top: auto; bottom: 10px; }
@@ -169,7 +181,7 @@ details ul { padding-left: 20px; }
 <body>
 <header>
   <nav class="notch" aria-label="Main">
-    <a class="brand" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 23 C 9 21, 5 14, 12 12 S 21 6, 23 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="23" cy="3" r="3" fill="#B7F0D8"/></svg>Dora</a>
+    <a class="brand" href="#top"><img src="logo.png" alt="" width="38" height="38">Dora</a>
     <a class="link" href="#ask">What to ask</a>
     <a class="link" href="#security">Security</a>
     <a class="get" href="#run">Set up</a>
@@ -188,7 +200,7 @@ details ul { padding-left: 20px; }
   <ul class="facts"><li><a href="https://github.com/kushagr2602/desire-path">Open source on GitHub</a></li><li>macOS, Windows in beta</li><li>Claude or Gemini, with your own key</li></ul>
 
   <div class="screen">
-    <div class="panel notch">
+    <div class="panel">
       <p class="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9C4DC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="q"></span></p>
       <div class="chips" id="chips" role="group" aria-label="Example questions"></div>
       <ol class="cards" id="cards" aria-live="polite"></ol>
