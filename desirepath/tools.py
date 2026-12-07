@@ -10,9 +10,10 @@ _EVS = None
 
 def _evs():
     global _EVS
-    if _EVS is None:
-        _EVS = trail.load()
-    return _EVS
+    evs = _EVS   # another thread can clear it at any time
+    if evs is None:
+        evs = _EVS = trail.load()
+    return evs
 
 
 @tool

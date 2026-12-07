@@ -4,6 +4,7 @@
     dora demo       open the demo: Maya's made-up week
     dora collect    rebuild your trail with options (dora collect --help)
     dora chat       chat in the terminal
+    dora log on     keep adding to your trail (dora log off stops it)
     dora connect    use Dora inside Claude, ChatGPT or another AI app, with no API key
 """
 import argparse
@@ -92,10 +93,40 @@ def ensure_trail(ai: str) -> None:
               f"When you ask something, the matching parts go to {ai}.")
         if yes("Build your trail now?"):
             build_trail()
-    else:
+    elif not log_on():
         days = (datetime.now() - datetime.fromtimestamp(OWN.stat().st_mtime)).days
         if days and yes(f"Your trail is {days} day{'s' if days > 1 else ''} old. Replace it with your last 7 days?"):
             build_trail()
+    ensure_log()
+
+
+def log_on() -> bool:
+    from desirepath import log
+    return log.on()
+
+
+def set_log(keep: bool) -> None:
+    from desirepath import log
+    log.switch(keep)
+    print("Your trail keeps going. To stop: dora log off" if keep else
+          "Dora adds nothing new to your trail on its own. What is in it stays. To keep it going: dora log on")
+
+
+def ensure_log() -> None:
+    """Going on beyond the first 7 days is a question of its own, asked once."""
+    from desirepath import log
+    if not OWN.exists():
+        return
+    if log.setting() is None:
+        print("\nYour trail can keep going. Dora then adds what you do next, every 15 minutes while Dora or your AI app is\n"
+              "open, and catches up when you open it again. Older days stay in the file on this laptop until you delete them.")
+        set_log(yes("Keep your trail going?"))
+    if log.on():
+        try:
+            n = log.catch_up()
+            print(f"Your trail is up to date ({n} new)." if n > 0 else "Your trail is up to date.")
+        except Exception as e:
+            print(f"Could not update your trail ({type(e).__name__}). Check the file: {OWN}")
 
 
 def ensure_demo() -> None:
@@ -117,18 +148,25 @@ def main() -> None:
         sys.argv[:2] = ["dora collect"]
         collect.main()
         return print("To open Dora on it: dora")
+    if sys.argv[1:2] == ["log"]:
+        if sys.argv[2:] not in (["on"], ["off"]):
+            sys.exit(f"Your trail {'keeps going' if log_on() else 'is not being added to'}. To change it: dora log on, or dora log off")
+        return set_log(sys.argv[2] == "on")
     if sys.argv[1:] in (["connect"], ["mcp"]):   # the AI app brings its own AI, so no key
         from desirepath import connect
         load_settings()
         if sys.argv[1] == "mcp":
             os.environ["DESIREPATH_TRAIL"] = os.getenv("DESIREPATH_TRAIL") or str(OWN)
-            return connect.server().run()
+            from desirepath import log
+            server = connect.server()
+            log.start()
+            return server.run()
         ensure_trail("the AI app you connect")
         if not OWN.exists():
             sys.exit("Dora needs a trail to search. Run dora connect again when you want to build one.")
         return connect.main(yes, os.getenv("DESIREPATH_TRAIL") or str(OWN))
     ap = argparse.ArgumentParser(prog="dora", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", choices=["demo", "collect", "chat", "connect"])
+    ap.add_argument("command", nargs="?", choices=["demo", "collect", "chat", "connect", "log"])
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
     a = ap.parse_args()
@@ -146,6 +184,8 @@ def main() -> None:
             os.environ["DESIREPATH_TRAIL"] = str(OWN)
     if os.getenv("DESIREPATH_TRAIL"):
         print("Using your own trail. Run dora demo for the demo.")
+        from desirepath import log
+        log.start()
     else:
         ensure_demo()
         print("Showing the demo: a made-up week. To use Dora on your own files, run dora and answer yes.")

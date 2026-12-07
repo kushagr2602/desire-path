@@ -6,6 +6,7 @@ import json
 import os
 import time
 import uuid
+from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -59,6 +60,19 @@ def _info(obj, out: dict):
             _info(v, out)
 
 
+def on_map(evs: list[dict], found: list[int] = ()) -> list[int]:
+    """The map shows the last 7 days of the trail, and the latest days an older answer is from."""
+    if not evs:
+        return []
+    start = (evs[-1]["_t"] - timedelta(days=6)).date()
+    older = sorted({evs[i]["_t"].date() for i in found if evs[i]["_t"].date() < start})[-3:]
+    return [i for i, e in enumerate(evs) if e["_t"].date() >= start or e["_t"].date() in older]
+
+
+def public(e: dict) -> dict:
+    return {k: v for k, v in e.items() if k != "_t"}
+
+
 def story(result: dict, question: str, thread: str, t0: float) -> dict:
     msgs = result["messages"]
     start = max(i for i, m in enumerate(msgs) if m.type == "human")
@@ -80,8 +94,8 @@ def story(result: dict, question: str, thread: str, t0: float) -> dict:
     # no answer text yet while a write waits for approval: the document Dora read is the answer
     found = set(best) or set(named[:1]) or set(read[:1])
 
-    q, marks = trail.toks(question), {}
-    for i, e in enumerate(_evs()):
+    q, marks, evs = trail.toks(question), {}, _evs()
+    for i, e in enumerate(evs):
         if e["kind"] in ("open", "visit") and e.get("path") in paths:
             name = Path(e["path"]).name
             # wrong turn = the file says it's stale, or Dora named it as a look-alike (3+ shared words)
@@ -97,8 +111,12 @@ def story(result: dict, question: str, thread: str, t0: float) -> dict:
 
     if any(s["tool"] == "recent_activity" for s in steps):
         # answered from the raw trail: light up exactly what Dora talks about, nothing else
-        marks = {i: "clue" for i, e in enumerate(_evs()) if e["text"] in answer}
+        marks = {i: "clue" for i, e in enumerate(evs) if e["text"] in answer}
         found = set()  # a timeline answer has no single "the file"; don't promote the first file it mentions
+
+    # the trail can grow while the page is open, so each answer brings the events its marks point at
+    shown = on_map(evs, [i for i, m in marks.items() if m == "found"])
+    marks = {n: marks[i] for n, i in enumerate(shown) if i in marks}
 
     interrupt = None
     if result.get("__interrupt__"):
@@ -109,6 +127,7 @@ def story(result: dict, question: str, thread: str, t0: float) -> dict:
                      for p in found],
            "avoid": [{"path": p, **v} for p, v in info.items() if v["warning"] and p not in found][:4]}
     return {"thread": thread, "answer": "" if interrupt else answer, "steps": steps, "marks": marks,
+            "events": [public(evs[i]) for i in shown],
             "interrupt": interrupt, "seconds": round(time.time() - t0, 1), "why": why}
 
 
@@ -149,7 +168,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/logo.png":
             return self._send(200, PAGE.with_name("logo.png").read_bytes(), "image/png")
         if self.path == "/api/trail":
-            evs = [{k: v for k, v in e.items() if k != "_t"} for e in _evs()]
+            all_evs = _evs()
+            evs = [public(all_evs[i]) for i in on_map(all_evs)]
             return self._send(200, {"events": evs, "demo": not os.getenv("DESIREPATH_TRAIL"),
                                     "calendar": bool(os.getenv("DESIREPATH_ICS_URLS"))})
         self._send(404, {"error": "not found"})

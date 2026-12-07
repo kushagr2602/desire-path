@@ -16,6 +16,8 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -27,6 +29,7 @@ from desirepath.trail import is_secret
 from desirepath.redact import redact_text, redact_url
 
 OUT = ROOT / "data" / "trail.real.json"
+LOCK = threading.RLock()   # one change to the trail at a time
 SKIP_EXT = {".app", ".dmg", ".pkg", ".ds_store", ".tmp", ".part", ".crdownload", ".lnk"}
 
 
@@ -49,7 +52,7 @@ def mac_file_history(days: int, limit: int = 600) -> list[dict]:
     for root in roots:
         try:
             out = subprocess.run(["/usr/bin/mdfind", "-onlyin", str(root), "-attr", "kMDItemLastUsedDate", query],
-                                 capture_output=True, text=True, timeout=60).stdout
+                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60).stdout
         except (OSError, subprocess.TimeoutExpired):
             continue
         for line in out.splitlines():
@@ -186,11 +189,20 @@ def fetch_ics(url: str, days: int) -> list[dict]:
 
 def save_private(path: Path, text: str) -> None:
     """Only this account can read it (no effect on Windows). Replaced in one step, so a crash can't empty it."""
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")   # Dora and an AI app can both be open
     tmp.unlink(missing_ok=True)
     tmp.touch(mode=0o600)
     tmp.write_text(text, encoding="utf-8")  # Windows defaults to cp1252 and crashes on emoji / CJK titles
     tmp.replace(path)
+
+
+def save_setting(name: str, value: str) -> None:
+    """Set one line in the settings file, or remove it if value is empty. The rest stays as it is."""
+    lines = SETTINGS.read_text(encoding="utf-8").splitlines() if SETTINGS.exists() else []
+    lines = [x for x in lines if x.split("=")[0].strip() != name]
+    if value:
+        lines.append(f"{name}='{value}'")
+    save_private(SETTINGS, "\n".join(lines) + "\n")
 
 
 def connect_calendar(url: str, trail_file: str) -> int:
@@ -208,13 +220,10 @@ def connect_calendar(url: str, trail_file: str) -> int:
     meetings = [m for u in urls for m in parse_ics_text(read_feed(u), days)]
     for m in meetings:
         m["text"] = redact_text(m["text"])
-    events = [e for e in events if e["kind"] != "meeting"] + meetings
-    save_private(path, json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False))
-    lines = SETTINGS.read_text(encoding="utf-8").splitlines() if SETTINGS.exists() else []
-    lines = [x for x in lines if not x.strip().startswith("DESIREPATH_ICS_URLS")]
-    if urls:
-        lines.append(f"DESIREPATH_ICS_URLS='{','.join(urls)}'")
-    save_private(SETTINGS, "\n".join(lines) + "\n")
+    with LOCK:   # read again: the trail may have grown while the calendar was loading
+        events = [e for e in json.loads(path.read_text(encoding="utf-8")) if e["kind"] != "meeting"] + meetings
+        save_private(path, json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False))
+        save_setting("DESIREPATH_ICS_URLS", ",".join(urls))
     os.environ["DESIREPATH_ICS_URLS"] = ",".join(urls)
     return len(meetings)
 
@@ -329,7 +338,7 @@ def windows_calendar(days: int) -> list[dict]:
         fmt = "%m/%d/%Y %H:%M"
         items = items.Restrict(f"[Start] >= '{start.strftime(fmt)}' AND [Start] <= '{end.strftime(fmt)}'")
     except Exception as e:  # Outlook not installed / not running / blocked by policy
-        print(f"  outlook calendar: skipped ({e})")
+        print(f"  outlook calendar: skipped ({e})", file=sys.stderr)
         return []
     events = []
     for it in items:
@@ -350,7 +359,7 @@ def mac_calendar(days: int) -> list[dict]:
     out = subprocess.run(["icalBuddy", "-nc", "-nrd", "-b", "", "-df", "%Y-%m-%d", "-tf", "%H:%M",
                           "-iep", "title,datetime", "-po", "datetime,title", "-ps", "| | |",
                           f"eventsFrom:today-{days}", "to:today+1"],
-                         capture_output=True, text=True, timeout=60).stdout
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60).stdout
     events = []
     for line in out.splitlines():
         m = re.search(r"(\d{4}-\d\d-\d\d) at (\d\d:\d\d) - (\d\d:\d\d)\s*\|\s*(.+)", line)
@@ -362,10 +371,10 @@ def mac_calendar(days: int) -> list[dict]:
 
 
 # ------------------------------------------------------------ browser + shell
-def browser_and_shell(days: int) -> tuple[list[dict], list]:
+def browser_and_shell(days: int, wanted=lambda e: True) -> tuple[list[dict], list]:
     evs, reports = collectors.collect(days=days)
     out = []
-    for e in evs:
+    for e in filter(wanted, evs):
         text = redact_text(e.text)
         ev = {"ts": local(e.ts), "kind": e.kind, "text": text,
               "site": e.site or (urlparse(e.url).hostname or "" if e.url else "")}
@@ -432,7 +441,14 @@ def main() -> None:
     if not events:
         raise SystemExit("Found nothing to collect, so no trail was written. Try more days: dora collect --days 30")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    save_private(Path(a.out), json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False))
+    from desirepath import log
+    with LOCK:
+        if Path(a.out) == OUT and log.on() and OUT.exists():   # a trail that keeps going is added to, not replaced
+            first = local(datetime.now() - timedelta(days=a.days))
+            events = log.merge(json.loads(OUT.read_text(encoding="utf-8")), events, first if cal else None)
+        save_private(Path(a.out), json.dumps(sorted(events, key=lambda e: e["ts"]), indent=1, ensure_ascii=False))
+        if Path(a.out) == OUT:
+            log.mark([r.name for r in reports if not r.error] + ["files"] * bool(files) + ["calendar"] * bool(cal))
     print(f"{system}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     for r in reports:
         print(f"  {r.name}: {r.events} events" + (f"  ({r.error})" if r.error else ""))

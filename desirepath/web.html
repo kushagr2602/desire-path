@@ -623,13 +623,14 @@ function showAbout(demo) {
       "       <li>Writes (test cases, map pages) wait for your approval.</li></ul>"
     : "<ul><li>Collected from this laptop: work and docs pages, the searches that led to them, files you opened, terminal commands, your calendar.</li>\n" +
       "       <li>Shopping, news and video sites are dropped unless you chose to keep everything. Hidden files and files named like keys or passwords are never read.</li>\n" +
-      "       <li>The trail is a file on this machine. Delete it any time: .desirepath/data/trail.real.json in your home folder.</li>\n" +
+      "       <li>The trail is a file on this machine. The map shows the last 7 days of it. Delete it any time: .desirepath/data/trail.real.json in your home folder.</li>\n" +
       "       <li>Writes wait for your approval.</li></ul>";
 }
 
 function showResult(r) {
   const box = $("answer");
   current = r;
+  EVENTS = r.events; drawMap();
   showTrail(r.marks); showHunt(r.marks); showRoute(r); showWhy(r); showCard(r);
   $("mapReset").hidden = false; $("mapPill").hidden = true;
   box.classList.remove("idle");

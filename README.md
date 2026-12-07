@@ -60,7 +60,8 @@ To skip the question, set the `ANTHROPIC_API_KEY` or `GOOGLE_API_KEY` environmen
 | --- | --- |
 | `dora` | Opens Dora on your own trail. The first start offers to build it, later ones to refresh it after a day |
 | `dora demo` | Opens the demo |
-| `dora collect` | Rebuilds your trail with options, such as `--days 14` or a calendar file |
+| `dora collect` | Rebuilds your trail, or adds to one that keeps going, with options such as `--days 14` or a calendar file |
+| `dora log on`, `dora log off` | Keeps adding to your trail, or stops |
 | `dora connect` | Sets up Dora inside an AI app you already have |
 | `dora chat` | Chat in the terminal, approve writes with y/n |
 
@@ -110,6 +111,10 @@ dora                        # offers to build or refresh your trail, then opens
 dora collect --days 14      # go back further
 ```
 
+The first trail covers your last 7 days. Dora then asks once if it may keep going. If you say yes, it adds new activity every
+15 minutes while Dora or your connected AI app is open, catches up on the time in between, and keeps older days until you
+delete them. `dora log off` stops it. Lines you delete from the file are not added again, unless you run `dora collect`.
+
 | Signal | macOS | Windows |
 | --- | --- | --- |
 | Browser history | Chrome, Edge, Arc, Brave, Safari, Firefox | Chrome, Edge |
@@ -143,6 +148,7 @@ open on macOS. Set `DESIREPATH_HOME` to use another folder.
 | Path | What's in it |
 | --- | --- |
 | `settings.txt` | Your settings and calendar link, if you have any. No API keys |
+| `data/logged.json` | Up to when each source was read, so nothing is added twice |
 | `data/trail.json` | The demo trail (Maya's week), rebuilt when it gets old |
 | `data/trail.real.json` | Your own trail. Restart Dora after refreshing it |
 | `workspace/intranet/` | The demo world's fake documents |
@@ -162,6 +168,7 @@ The API keys and other `LANGSMITH_` settings are read only from environment vari
 | `ANTHROPIC_API_KEY` or `GOOGLE_API_KEY` | asked at start | Claude or Gemini, for the agent. Claude is used if both are set |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | off | Traces, Studio and evals. Set `LANGSMITH_TRACING=true` to send traces |
 | `LANGSMITH_ENDPOINT` | US region | Set to the EU endpoint for EU LangSmith accounts |
+| `DESIREPATH_LOG` | asked once | `1` keeps adding to your trail. Set it with `dora log on` and `dora log off` |
 | `DESIREPATH_MODEL` | see `agent.py` | The model Dora uses |
 | `DESIREPATH_JUDGE_MODEL` | same as above | The model that grades answers in `evals.py` |
 | `DESIREPATH_TRAIL` | your trail, else the demo | Path to another trail |

@@ -5,9 +5,11 @@ Pure Python, no LLM. The agent calls these through tools.py.
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -35,9 +37,10 @@ def stem(t: str) -> str:
     return t
 
 
-def toks(s: str) -> set[str]:
+@functools.lru_cache(maxsize=50_000)
+def toks(s: str) -> frozenset[str]:
     s = re.sub(r"([a-z])([A-Z])", r"\1 \2", s)  # TestPlan -> Test Plan
-    return {stem(w) for w in re.findall(r"[a-z0-9]+", s.lower().replace("_", " ")) if w not in STOP and len(w) > 1}
+    return frozenset(stem(w) for w in re.findall(r"[a-z0-9]+", s.lower().replace("_", " ")) if w not in STOP and len(w) > 1)
 
 
 def load(path: str | None = None) -> list[dict]:
@@ -155,25 +158,31 @@ def time_window(text: str, now: datetime | None = None) -> list[tuple[datetime, 
 
 
 # ---------------------------------------------------------------- context cards
-def context_cards(evs: list[dict]) -> list[dict]:
-    """One card per time a file/page was opened, with what happened around it."""
-    cards = []
-    for e in evs:
+def context_cards(evs: list[dict], since: datetime = datetime.min) -> list[dict]:
+    """One card per time a file/page was opened, with what happened around it. evs is sorted by time, so each card
+    looks only at its own minutes: a trail can be years long."""
+    cards, trail = [], evs
+    times = [e["_t"] for e in trail]
+    opened = Counter(e.get("path") for e in trail if e["kind"] in ("open", "visit"))
+    meetings = [e for e in trail if e["kind"] == "meeting"]
+    starts = [m["_t"] for m in meetings]
+    for e in trail[bisect_left(times, since):]:
         if e["kind"] not in ("open", "visit"):
             continue
         t = e["_t"]
+        evs = trail[bisect_left(times, t - WINDOW):bisect_right(times, t + WINDOW)]
+        around = meetings[bisect_left(starts, t - timedelta(days=1)):bisect_right(starts, t + timedelta(hours=1))]
         near = lambda x, before=WINDOW, after=WINDOW: t - before <= x["_t"] <= t + after and x is not e
         cards.append({
             "file": e["text"], "path": e.get("path"), "site": e["site"], "url": e.get("url"),
             "opened": t.strftime("%a %d %b %H:%M"), "_t": t,
-            "times_opened": sum(1 for x in evs if x["kind"] in ("open", "visit") and x.get("path") == e.get("path")),
+            "times_opened": opened[e.get("path")],
             "searched_before": [x["text"] for x in evs if x["kind"] == "search" and near(x, after=timedelta(0))],
             "open_around_it": [x["text"] for x in evs if x["kind"] in ("open", "visit") and near(x)],
             "commands_around_it": [x["text"] for x in evs if x["kind"] == "cmd" and near(x, before=timedelta(0))],
-            "meeting_at_the_time": next((x["text"] for x in evs if x["kind"] == "meeting"
-                                         and x["_t"] <= t <= datetime.fromisoformat(x["end"])), None),
-            "meeting_soon_after": next((x["text"] for x in evs if x["kind"] == "meeting"
-                                        and t < x["_t"] <= t + timedelta(hours=1)), None),
+            "meeting_at_the_time": next((x["text"] for x in around
+                                         if x["_t"] <= t <= datetime.fromisoformat(x["end"])), None),
+            "meeting_soon_after": next((x["text"] for x in around if t < x["_t"]), None),
             "content_snippet": snippet(e.get("path", ""), 160),
         })
     return cards
@@ -214,9 +223,7 @@ def recall(evs: list[dict], description: str, days_back: int = 14, limit: int = 
     since = datetime.now() - timedelta(days=days_back)
     window = time_window(description)
     scored = []
-    for c in context_cards(evs):
-        if c["_t"] < since:
-            continue
+    for c in context_cards(evs, since):
         fields = {
             "name": toks(c["file"] + " " + (c["path"] or "")),
             "searches": toks(" ".join(c["searched_before"])),

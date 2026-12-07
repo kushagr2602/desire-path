@@ -314,7 +314,7 @@ details ul { padding-left: 20px; }
       <h2>How Dora works</h2>
       <ol class="flow">
         <li class="right"><small>You</small><b>You work as usual</b>You open files, search for things and join meetings.</li>
-        <li class="right"><small>On your laptop</small><b>Dora makes your trail</b>After you say yes, it lists what you did in the last 7 days, in a file on your laptop.</li>
+        <li class="right"><small>On your laptop</small><b>Dora makes your trail</b>After you say yes, it lists your last 7 days in a file on your laptop. It can keep adding to it if you want.</li>
         <li class="down"><small>You</small><b>You ask in your own words</b>“Which budget is the right one?”</li>
         <li class="ai left"><small>Your AI</small><b>The AI reads your question</b>It works out what to look for, and asks Dora to look.</li>
         <li class="left"><small>On your laptop</small><b>Dora searches your trail</b>It checks what you opened, when, and whether you kept searching after it.</li>
@@ -355,7 +355,7 @@ details ul { padding-left: 20px; }
           <h4>An AI app you already have, no key needed</h4>
           <p>Ask Dora from inside the Claude or ChatGPT desktop app, on your normal plan, or in any other app that supports MCP, the open standard for connecting tools. Run this line and follow what it says:</p>
 <pre tabindex="0"><code>dora connect</code></pre>
-          <p>It asks before it builds your trail, and can add your calendar. Then ask your AI app: “Use Dora to find the last file I opened.” You're done, and can skip the next steps. Your plan or workplace may limit adding tools.</p>
+          <p>It asks before it builds your trail, before it keeps adding to it, and before it adds your calendar. Then ask your AI app: “Use Dora to find the last file I opened.” You're done, and can skip the next steps. Your plan or workplace may limit adding tools.</p>
           <h4>Dora's own page, with a key</h4>
           <p>You also get a map of your week. A key is a long password that lets Dora use your account at an AI service. Choose one:</p>
           <div class="keys">
@@ -375,15 +375,16 @@ details ul { padding-left: 20px; }
 <pre tabindex="0"><code>dora</code></pre>
           <p>Paste your key when asked. Nothing shows while you paste, which is normal. Then Dora asks before it reads anything:</p>
           <p class="say">Build your trail now? [Y/n]</p>
-          <p>Press Return for yes. <span class="mac">If your Mac asks whether Terminal may open your folders, allow it so Dora can see which files you used. </span>Dora opens in your browser with your last 7 days, ready for your first question.</p></li>
+          <p>Press Return for yes. <span class="mac">If your Mac asks whether Terminal may open your folders, allow it so Dora can see which files you used. </span>Then choose if your trail may keep going after these 7 days. Dora opens in your browser with your last 7 days, ready for your first question.</p></li>
         <li id="calendar"><h3>Connect your calendar, if you like</h3>
           <p>In Dora, click <b>Connect your calendar</b>, or run <code>dora connect</code> if you use Dora inside your AI app. It shows you where to find one link in Google, Outlook or Apple Calendar. Paste it, and you can ask about files from your meetings.</p></li>
       </ol>
       <div class="help">
         <details><summary>I want to look around before using my own files</summary><div><p>Run <code>dora demo</code>. It opens a made-up week of an engineer called Maya and reads no files or history from your laptop.</p></div></details>
+        <details><summary>Can Dora remember more than 7 days?</summary><div><p>Yes. Say yes when it asks “Keep your trail going?”, or run <code>dora log on</code>. Dora then adds what you do next and keeps the older days. Run <code>dora log off</code> to stop.</p></div></details>
         <details><summary>The terminal says “command not found”</summary><div><p>Open a new terminal window and try again. If <code>uv</code> works but <code>dora</code> doesn't, run <code>uv tool update-shell</code> and open another new window.</p></div></details>
         <details><summary>My trail is empty or misses things</summary><div><p>Go back further with <code>dora collect --days 30</code>. For Safari history on a Mac, allow your terminal in System Settings, Privacy &amp; Security, Full Disk Access. Meetings need your <a href="#calendar">calendar</a>.</p></div></details>
-        <details><summary>How do I stop, reopen or update it?</summary><div><p>Press Control and C in the terminal to stop. Run <code>dora</code> to open it again. It asks for your key each time, because it never saves it, and offers to refresh a trail that is more than a day old. To update, run the install line again with <code>--reinstall</code> at the end.</p></div></details>
+        <details><summary>How do I stop, reopen or update it?</summary><div><p>Press Control and C in the terminal to stop. Run <code>dora</code> to open it again. It asks for your key each time, because it never saves it, and brings your trail up to date if you let it keep going. To update, run the install line again with <code>--reinstall</code> at the end.</p></div></details>
       </div>
     </div>
     <div class="run" id="trace">
@@ -418,11 +419,12 @@ details ul { padding-left: 20px; }
   <div>
     <h2>Security questions, answered</h2>
     <p>Dora reads sensitive things, so here is what it does with them, including the limits.</p>
-    <details><summary>What does Dora collect?</summary><div><p>Nothing until you say yes at the first start. Then it takes a snapshot of your last 7 days:</p>
+    <details><summary>What does Dora collect?</summary><div><p>Nothing until you say yes at the first start. Then it lists your last 7 days:</p>
 <ul><li>work and docs pages from your browser history, and the searches that led to them</li>
 <li>names and locations of files you opened in Documents, Desktop, Downloads and synced cloud folders</li>
 <li>terminal commands (macOS)</li>
 <li>meeting titles and times, if you connect your calendar or Dora finds Outlook on Windows</li></ul>
+<p>Dora then asks if your trail may keep going. If you say yes, it adds new activity every 15 minutes while Dora or your connected AI app is open, and catches up on the time in between when you open it again. Older days stay until you delete them. Run <code>dora log off</code> to stop. What you do while it is off is not added later, unless you run <code>dora collect</code>.</p>
 <p>Shopping, news and video sites are dropped. Personal files are not: if you opened a tax PDF in Downloads, its name is in the trail. You can open the trail file and delete any line.</p></div></details>
     <details><summary>What leaves my laptop?</summary><div><p>When you ask something, your question, the matching parts of your trail and the text of any document Dora opens go to the AI service whose key you use: Anthropic, under <a href="https://www.anthropic.com/legal/commercial-terms">its terms</a>, or Google, under <a href="https://ai.google.dev/gemini-api/terms">its terms</a>. Free Gemini keys have weaker privacy: outside the EEA, the UK and Switzerland, Google may use that content to improve its products, and people may review it.</p>
 <p>If you use Dora inside another AI app, what Dora finds goes to the company behind that app, under your account's privacy settings there. In that setup Dora can only search and read, not write.</p>

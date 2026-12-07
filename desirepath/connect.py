@@ -41,7 +41,7 @@ def server():
     from mcp.server import MCPServer
     from mcp.types import ToolAnnotations
 
-    from desirepath import tools, trail
+    from desirepath import log, tools, trail
 
     def live(fn):
         """The AI app keeps this process open for days, so read the trail again at each question."""
@@ -52,7 +52,7 @@ def server():
                 return NO_TRAIL
             tools._EVS = trail.load(str(path))
             days = (datetime.now() - datetime.fromtimestamp(path.stat().st_mtime)).days
-            old = f"\n\nThis trail is {days} days old. To refresh it, the user can run: dora collect" if days > 1 else ""
+            old = f"\n\nThis trail is {days} days old. To refresh it, the user can run: dora collect" if days > 1 and not log.on() else ""
             return fn(*args, **kwargs) + old
         return run
 
