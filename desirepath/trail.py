@@ -172,6 +172,8 @@ def context_cards(evs: list[dict]) -> list[dict]:
             "commands_around_it": [x["text"] for x in evs if x["kind"] == "cmd" and near(x, before=timedelta(0))],
             "meeting_at_the_time": next((x["text"] for x in evs if x["kind"] == "meeting"
                                          and x["_t"] <= t <= datetime.fromisoformat(x["end"])), None),
+            "meeting_soon_after": next((x["text"] for x in evs if x["kind"] == "meeting"
+                                        and t < x["_t"] <= t + timedelta(hours=1)), None),
             "content_snippet": snippet(e.get("path", ""), 160),
         })
     return cards
@@ -186,6 +188,8 @@ def _reasons(c: dict, hits: dict) -> list[str]:
         out.append(f'you searched "{s}" right before opening it')
     if "meeting" in hits:
         out.append(f'it was open during the "{c["meeting_at_the_time"]}" meeting')
+    if "next_meeting" in hits:
+        out.append(f'you opened it less than an hour before the "{c["meeting_soon_after"]}" meeting')
     cmd = next((x for x in c["commands_around_it"] if toks(x) & q), None)
     if cmd:
         out.append(f"you ran `{cmd}` right after")
@@ -218,11 +222,12 @@ def recall(evs: list[dict], description: str, days_back: int = 14, limit: int = 
             "searches": toks(" ".join(c["searched_before"])),
             "nearby": toks(" ".join(c["open_around_it"] + c["commands_around_it"])),
             "meeting": toks(c["meeting_at_the_time"] or ""),
+            "next_meeting": toks(c["meeting_soon_after"] or ""),
             "content": toks(c["content_snippet"]),
         }
         hits = {k: sorted(q & v) for k, v in fields.items() if q & v}
         # the file's own name and what you searched for it count most; files merely open next to it least
-        weight = {"name": 2, "searches": 2, "meeting": 1.5, "content": 1, "nearby": 0.5}
+        weight = {"name": 2, "searches": 2, "meeting": 1.5, "next_meeting": 1, "content": 1, "nearby": 0.5}
         score = sum(len(v) * weight[k] for k, v in hits.items())
         if not score:
             continue
@@ -255,6 +260,7 @@ def where_is(evs: list[dict], query: str, limit: int = 5) -> list[dict]:
     q = (q_all - set(FILETYPES)) or q_all
     if not q:
         return []
+    topic = {w for w in q if not w.isdigit()} or q   # sharing only "2026" does not make two things related
     files: dict[str, dict] = {}
     for e in evs:
         if e["kind"] in ("open", "visit"):
@@ -267,12 +273,12 @@ def where_is(evs: list[dict], query: str, limit: int = 5) -> list[dict]:
         ftoks = name_toks | toks((f["site"] or "") + " " + snippet(f["path"]))
         overlap = q & ftoks
         # need most of the query, or at least every word if it is short
-        if not overlap or len(overlap) < min(len(q), max(1, (len(q) + 1) // 2)):
+        if not overlap & topic or len(overlap) < min(len(q), max(1, (len(q) + 1) // 2)):
             continue
         last = max(f["opens"])
-        before = [e for e in evs if e["kind"] == "search" and last - WINDOW <= e["_t"] <= last and toks(e["text"]) & q]
+        before = [e for e in evs if e["kind"] == "search" and last - WINDOW <= e["_t"] <= last and toks(e["text"]) & topic]
         after = [e for e in evs if e["kind"] == "search" and last < e["_t"] <= last + timedelta(days=7)
-                 and len(toks(e["text"]) & q) >= max(1, len(q) - 1)]
+                 and toks(e["text"]) & topic and len(toks(e["text"]) & q) >= max(1, len(q) - 1)]
         ended_hunt = bool(before) and not after
         days = len({t.date() for t in f["opens"]})
         st, why = status(f["path"])
@@ -390,5 +396,5 @@ def activity(evs: list[dict], days_back: int = 14, kind: str | None = None, limi
            for e in evs if e["_t"] >= since and (kind is None or e["kind"] == kind)
            and (not day or e["ts"].startswith(day) or e["_t"].strftime("%a").lower() == day[:3].lower())]
     first = out[0]["when"] if out else None
-    return {"items": out[::-1][:limit], "total": len(out), "oldest": first,
+    return {"today": datetime.now().strftime("%a %d %b %Y"), "items": out[::-1][:limit], "total": len(out), "oldest": first,
             "note": f"showing newest {limit} of {len(out)}: pass day= or kind= to see the rest" if len(out) > limit else ""}

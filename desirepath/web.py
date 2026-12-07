@@ -32,7 +32,7 @@ def _walk(obj, paths: list, best: list, clues: set, under_best=False):
                     best.append(v)
             elif k in CLUE_KEYS and isinstance(v, list):
                 clues.update(x for x in v if isinstance(x, str))
-            elif k == "meeting_at_the_time" and v:
+            elif k in ("meeting_at_the_time", "meeting_soon_after") and v:
                 clues.add(v)
             else:
                 _walk(v, paths, best, clues, under_best or k == "best_answer")

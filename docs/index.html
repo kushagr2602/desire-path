@@ -81,7 +81,14 @@ h1 em { display: block; margin-top: .05em; font-family: Newsreader, Georgia, ser
 .cards .wrong .note { color: #FFB59E; }
 .cards .found { background: #0B7A54; }
 .cards .found .when, .cards .found .note { color: #fff; }
-.demo { margin: 14px 0 0; font-size: 13px; color: #E4DFF5; }
+.cards .none { grid-column: 1 / -1; box-shadow: inset 0 0 0 1.5px #ffffff80; }
+.got { margin: 20px 0 10px; font-weight: 600; }
+.path { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.path li { position: relative; padding-top: 38px; padding-right: 12px; font-size: 14px; line-height: 1.4; counter-increment: p; animation: step .35s both; animation-delay: calc(var(--i) * .14s); }
+.path li::before { content: counter(p); position: absolute; left: 0; top: 0; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: var(--violet-deep); font-size: 14px; font-weight: 700; }
+.path li:not(:last-child)::after { content: ""; position: absolute; left: 36px; right: -4px; top: 12px; border-top: 4px dotted var(--trail); }
+.demo { margin: 18px 0 0; font-size: 13px; color: #E4DFF5; }
 @keyframes step { from { opacity: 0; transform: translateX(-10px); } }
 
 .scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 440px; display: block; }
@@ -109,6 +116,24 @@ p code, li code { font: .88em ui-monospace, "SF Mono", Menlo, monospace; overflo
 .uses dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 72px; margin: 28px 0 0; }
 .uses dt { font-size: 20px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
 .uses dd { margin: 6px 0 0; }
+.wide { grid-column: 1 / -1; scroll-margin-top: 32px; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin: 24px 0 12px; padding: 0; list-style: none; }
+.flow li { position: relative; padding: 16px 18px 18px; border-radius: 18px; background: #fff; font-size: 15px; line-height: 1.45; }
+.flow small { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.flow b { display: block; margin-bottom: 4px; font-size: 17px; line-height: 1.25; }
+.flow .ai { background: var(--violet-deep); color: #fff; }
+.flow .ai small { color: #D9D2F7; }
+.flow li:nth-child(4) { grid-area: 2 / 3; } .flow li:nth-child(5) { grid-area: 2 / 2; } .flow li:nth-child(6) { grid-area: 2 / 1; }
+.flow .ask { display: grid; place-items: center; text-align: center; background: #F6D88A; border-radius: 60px; }
+.flow .ask b { margin: 0; font-size: 19px; }
+.flow .yes { background: #0B7A54; color: #fff; } .flow .yes small { color: #fff; }
+.flow .no { background: #26242F; color: #fff; } .flow .no small { color: #fff; }
+.flow .pic { display: grid; place-items: center; padding: 0; background: none; }
+.flow .right::after, .flow .left::after, .flow .down::after, .flow .no::after { content: ""; position: absolute; width: 36px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 20'%3E%3Cpath d='M2 10H31M23 3l8 7-8 7' fill='none' stroke='%2335258A' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.flow .right::after { left: calc(100% + 6px); top: calc(50% - 10px); }
+.flow .left::after { right: calc(100% + 6px); top: calc(50% - 10px); transform: rotate(180deg); }
+.flow .down::after { left: calc(50% - 18px); top: calc(100% + 14px); transform: rotate(90deg); }
+.flow .no::after { right: calc(100% - 4px); top: -38px; transform: rotate(42deg); }
 .os { display: inline-flex; gap: 4px; margin: 12px 0 8px; padding: 4px; border-radius: 16px; background: #000; }
 .os button { border: 0; border-radius: 12px; padding: 9px 20px; font-size: 15px; font-weight: 600; background: none; color: #C9C4DC; }
 .os button[aria-pressed=true] { background: #fff; color: #000; }
@@ -153,7 +178,11 @@ details ul { padding-left: 20px; }
 @media (max-width: 860px) {
   .screen { padding-inline: 28px; }
   .cards { grid-template-columns: 1fr 1fr; }
-  .ground > div, .uses dl, .keys { grid-template-columns: 1fr; }
+  .ground > div, .uses dl, .keys, .flow { grid-template-columns: 1fr; }
+  .flow li:nth-child(n) { grid-area: auto; }
+  .flow .right::after, .flow .left::after { left: calc(50% - 18px); right: auto; top: calc(100% + 14px); transform: rotate(90deg); }
+  .flow .no { margin-top: -32px; }
+  .flow .no::after, .flow .pic { display: none; }
 }
 @media (max-width: 560px) {
   header .notch { gap: 16px; }
@@ -163,7 +192,9 @@ details ul { padding-left: 20px; }
   .scene { height: 300px; }
   .screen { padding: 0 18px 280px; border-radius: 28px 28px 0 0; }
   .panel { margin-top: 18px; padding: 14px; border-radius: 24px; }
-  .cards { grid-template-columns: 1fr; gap: 8px; }
+  .cards, .path { grid-template-columns: 1fr; gap: 8px; }
+  .path li { padding: 4px 0 8px 40px; }
+  .path li:not(:last-child)::after { left: 12px; right: auto; top: 30px; bottom: -6px; border-top: 0; border-left: 4px dotted var(--trail); }
   .cards li { min-height: 0; }
   .ground { padding-inline: 14px; }
   .ground > div > div:not(.run) { padding: 24px 20px 14px; }
@@ -176,7 +207,7 @@ details ul { padding-left: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .cards li, .worn { animation: none; }
+  .cards li, .path li, .worn { animation: none; }
 }
 </style>
 </head>
@@ -185,6 +216,7 @@ details ul { padding-left: 20px; }
   <nav class="notch" aria-label="Main">
     <a class="brand" href="#top"><img src="logo.png" alt="" width="38" height="38">Dora</a>
     <a class="link" href="#ask">What to ask</a>
+    <a class="link" href="#flow">How it works</a>
     <a class="link" href="#security">Security</a>
     <a class="get" href="#run">Set up</a>
   </nav>
@@ -206,7 +238,9 @@ details ul { padding-left: 20px; }
       <p class="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9C4DC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="q"></span></p>
       <div class="chips" id="chips" role="group" aria-label="Example questions"></div>
       <ol class="cards" id="cards" aria-live="polite"></ol>
-      <p class="demo">Made-up files. We asked Dora these questions and it picked the green ones.</p>
+      <p class="got">How Dora got there</p>
+      <ol class="path" id="steps"></ol>
+      <p class="demo">Made-up files, but real answers: we asked Dora these questions, and these are the steps it took.</p>
     </div>
   </div>
 
@@ -275,6 +309,20 @@ details ul { padding-left: 20px; }
         <div><dt>“What do I keep looking for?”</dt><dd>Dora can write you a short page with the right file, so you stop searching.</dd></div>
         <div><dt>“Which file did I have open in the call with Priya?”</dt><dd>Works once you <a href="#calendar">connect your calendar</a>.</dd></div>
       </dl>
+    </div>
+    <div class="wide" id="flow">
+      <h2>How Dora works</h2>
+      <ol class="flow">
+        <li class="right"><small>You</small><b>You work as usual</b>You open files, search for things and join meetings.</li>
+        <li class="right"><small>On your laptop</small><b>Dora makes your trail</b>After you say yes, it lists what you did in the last 7 days, in a file on your laptop.</li>
+        <li class="down"><small>You</small><b>You ask in your own words</b>“Which budget is the right one?”</li>
+        <li class="ai left"><small>Your AI</small><b>The AI reads your question</b>It works out what to look for, and asks Dora to look.</li>
+        <li class="left"><small>On your laptop</small><b>Dora searches your trail</b>It checks what you opened, when, and whether you kept searching after it.</li>
+        <li class="ask down"><b>Is it in your trail?</b></li>
+        <li class="yes"><small>Yes</small><b>You get the file and the reason</b>The AI gets the matching parts and writes the answer. It warns you about look-alikes.</li>
+        <li class="no"><small>No</small><b>Dora tells you</b>“Not in your trail.” It is built to say so, not to guess.</li>
+        <li class="pic" aria-hidden="true"><img src="logo.png?v=2" alt="" width="120" height="120"></li>
+      </ol>
     </div>
     <div id="how">
       <h2>Dora looks at how your search ended</h2>
@@ -406,30 +454,49 @@ details ul { padding-left: 20px; }
 </main>
 
 <script>
-// Made-up files. The real agent was asked each question on this trail and gave these answers.
-// [when, what happened, name, note, "wrong" | "found" | ""]
+// Made-up files. The real agent was asked each question on this trail. These are its answers and the steps it took.
+// [button, question, [[when, what happened, name, note, "wrong" | "found" | "none" | ""]], [steps]]
 const HUNTS = [
   ["The right version", "Which 2026 budget is the right one?", [
     ["Mon 09:14", "Opened", "Budget_2026_draft.xlsx", "You kept searching", "wrong"],
     ["Tue 11:05", "Opened", "Budget_2026_final.xlsx", "Not final. You kept searching", "wrong"],
     ["Thu 16:05", "Searched", "budget 2026", "", ""],
-    ["Thu 16:09", "Opened", "Budget_2026_v3.xlsx", "Use this one. It ended the search", "found"]]],
+    ["Thu 16:09", "Opened", "Budget_2026_v3.xlsx", "Use this one. It ended the search", "found"]],
+    ["Looked for “2026 budget” in the trail and found three files", "Saw that you kept searching after the draft and the “final” one", "Saw that you stopped after v3, so it picked v3"]],
   ["A file from a call", "Find the slides I had open during my call with Priya", [
     ["Tue 11:05", "Opened", "Budget_2026_final.xlsx", "", ""],
     ["Tue 14:00", "In a meeting", "Call with Priya", "", ""],
     ["Tue 14:04", "Opened", "Spring_campaign_ideas.pptx", "This is the one. Opened during the call", "found"],
-    ["Tue 15:40", "Opened", "Meeting_notes.docx", "", ""]]],
+    ["Tue 15:40", "Opened", "Meeting_notes.docx", "", ""]],
+    ["Looked for slides opened around a call with Priya", "Found one presentation, opened during the call", "Checked your meetings: the call was on Tuesday at 14:00"]],
   ["A lost download", "Which rental contract did I read before the call with my landlord?", [
     ["Tue 21:15", "Opened", "Sleep_and_memory_review.pdf", "", ""],
-    ["Wed 17:10", "Opened", "Rental_contract_2024.pdf", "Probably the older one", "wrong"],
-    ["Wed 17:20", "Opened", "Rental_contract_2026.pdf", "The last one you read before the call", "found"],
-    ["Wed 18:00", "In a meeting", "Call with landlord", "", ""]]],
+    ["Wed 17:10", "Opened", "Rental_contract_2024.pdf", "Also open before the call. Maybe an older one", ""],
+    ["Wed 17:20", "Opened", "Rental_contract_2026.pdf", "The more likely one, opened last before the call", "found"],
+    ["Wed 18:00", "In a meeting", "Call with landlord", "", ""]],
+    ["Looked for a rental contract near a call with your landlord", "Found two, both opened in the hour before the call", "Put the 2026 one first and told you about the other"]],
+  ["The latest CV", "Which version of my CV did I open last?", [
+    ["Mon 12:00", "Opened", "CV_2025.docx", "", ""],
+    ["Wed 10:20", "Opened", "CV_2026_general.docx", "", ""],
+    ["Thu 10:00", "Opened", "Studio_Nord_invoice_014.pdf", "", ""],
+    ["Fri 09:30", "Opened", "CV_2026_marketing.docx", "The last one you opened", "found"]],
+    ["Listed the files you opened, newest first", "Found three CVs in that list", "Picked the newest and told you about the other two"]],
+  ["A page you read", "Where did I read about parental leave?", [
+    ["Fri 11:02", "Searched", "parental leave", "", ""],
+    ["Fri 11:03", "Opened", "Parental leave policy 2023", "Probably outdated. You kept searching", "wrong"],
+    ["Fri 11:06", "Searched", "parental leave 2026", "", ""],
+    ["Fri 11:08", "Opened", "Parental leave guide 2026", "This page ended the search", "found"]],
+    ["Looked for “parental leave” in the trail and found two pages", "Saw that you searched again after the 2023 page", "Picked the 2026 guide and warned you about the old one"]],
+  ["Something not there", "Where is my tax return?", [
+    ["Whole week", "No match", "Not in your trail", "You never searched for or opened anything about a tax return", "none"]],
+    ["Looked for “tax return” in the trail", "Found no file, page or search about it", "Told you so instead of guessing"]],
 ];
 const $ = id => document.getElementById(id);
 function show(n) {
   $("q").textContent = HUNTS[n][1];
   $("cards").innerHTML = HUNTS[n][2].map(([when, verb, name, note, kind], i) =>
     `<li class="${kind}" style="--i:${i}"><span class="when">${when}, ${verb.toLowerCase()}</span><b>${name.replace(/_/g, "_<wbr>")}</b>${note && `<span class="note">${note}</span>`}</li>`).join("");
+  $("steps").innerHTML = HUNTS[n][3].map((t, i) => `<li style="--i:${i + 4}">${t}</li>`).join("");
   [...$("chips").children].forEach((b, i) => b.setAttribute("aria-pressed", i === n));
 }
 $("chips").innerHTML = HUNTS.map(h => `<button type="button">${h[0]}</button>`).join("");

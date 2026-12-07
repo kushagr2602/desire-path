@@ -19,12 +19,13 @@ uv venv && uv pip install -e .
 uv run --no-project python tests/test_security.py      # security rules, no keys
 uv run --no-project python tests/test_calendar.py      # meeting times, no keys
 uv run --no-project python tests/test_connect.py       # Dora inside another AI app, no keys
+uv run --no-project python tests/test_trail.py         # everyday questions, no keys
 uv run --no-project python tests/evals.py --offline    # ranking, no keys
 ```
 
 A checkout keeps its trails in the project folder. For development, copy `.env.example` to `.env`, add your key,
 and start Dora with `uv run --no-project --env-file .env dora`.
-Run all four checks before a pull request. `tests/evals.py` without `--offline` runs 14 questions in
+Run all five checks before a pull request. `tests/evals.py` without `--offline` runs 14 questions in
 [LangSmith](https://smith.langchain.com/) with an AI grader. For LangSmith Studio, `uv pip install "langgraph-cli[inmem]"`
 and run `langgraph dev`. Opening the page with `/?autoplay` plays the demo questions for screen recordings.
 
